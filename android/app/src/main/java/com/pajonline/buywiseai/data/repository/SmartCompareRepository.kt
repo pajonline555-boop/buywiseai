@@ -38,7 +38,7 @@ data class CachedComparison(
 class SmartCompareRepository(
     private val apiService: BuyWiseApiService = ApiClient.apiService,
     private val allowDevMockFallback: Boolean = true,
-    private val timeoutMs: Long = 10000L
+    private val timeoutMs: Long = 25000L
 ) {
 
     private val queryCache = ConcurrentHashMap<String, CachedComparison>()
@@ -177,7 +177,13 @@ class SmartCompareRepository(
                     val highest = sortedStores.maxOfOrNull { it.price } ?: 0.0
                     val savings = (highest - lowest).coerceAtLeast(0.0)
 
-                    // 4. Sanitize discount percentage
+                    // 4. Sanitize discount percentage & ensure LOWEST_PRICE / BRANDED tags for UI cards
+                    val lowestOfferId = sortedStores.firstOrNull { it.isSearchLinkOnly != true && it.price > 0 }?.id
+                    val brandedOfferId = sortedStores.firstOrNull {
+                        it.id != lowestOfferId && it.isSearchLinkOnly != true && it.price > 0 &&
+                        ((it.rating ?: 0.0) >= 4.2 || it.store.contains("Nykaa", true) || it.store.contains("Myntra", true) || it.store.contains("Amazon", true) || it.store.contains("Flipkart", true) || it.store.contains("Croma", true))
+                    }?.id ?: sortedStores.getOrNull(1)?.id
+
                     val sanitizedStores = sortedStores.map { offer ->
                         val calculatedDiscount = if (offer.mrp != null && offer.mrp > offer.price) {
                             Math.round(((offer.mrp - offer.price) / offer.mrp) * 100).toDouble()
@@ -186,9 +192,16 @@ class SmartCompareRepository(
                         } else {
                             0.0
                         }
-                        val isTrulyLowest = (offer.isSearchLinkOnly != true && offer.price == lowest)
+                        val isTrulyLowest = (offer.id == lowestOfferId) || (offer.isSearchLinkOnly != true && offer.price == lowest)
+                        val resolvedMatchType = when {
+                            isTrulyLowest -> "LOWEST_PRICE"
+                            offer.id == brandedOfferId -> "BRANDED"
+                            else -> offer.matchType
+                        }
                         offer.copy(
                             isLowest = isTrulyLowest,
+                            isBestValue = (offer.id == brandedOfferId || offer.isBestValue == true),
+                            matchType = resolvedMatchType,
                             discount = calculatedDiscount
                         )
                     }
@@ -239,7 +252,15 @@ class SmartCompareRepository(
                             maximumSavings = savings,
                             currency = "INR"
                         ),
-                        recommendation = if (isLargeAppliance) {
+                        recommendation = if (hasLiveVerifiedOffers && sanitizedStores.isNotEmpty()) {
+                            val topLow = sanitizedStores.first()
+                            val topBranded = sanitizedStores.firstOrNull { it.matchType == "BRANDED" } ?: sanitizedStores.getOrNull(1)
+                            if (topBranded != null && topBranded.id != topLow.id) {
+                                "BuyWise AI compared ${sanitizedStores.size} live stores: ${topLow.store} (₹${topLow.price.toInt()}) offers the Lowest Verified Price (${topLow.title}), while ${topBranded.store} (₹${topBranded.price.toInt()}) offers top assured quality."
+                            } else {
+                                "BuyWise AI compared ${sanitizedStores.size} live stores: ${topLow.store} (₹${topLow.price.toInt()}) offers the Lowest Verified Price (${topLow.title})."
+                            }
+                        } else if (isLargeAppliance) {
                             "BuyWise AI recommends Flipkart (₹${lowest.toInt()}) offers the Lowest Price with free installation demo."
                         } else {
                             intelResponse.recommendation

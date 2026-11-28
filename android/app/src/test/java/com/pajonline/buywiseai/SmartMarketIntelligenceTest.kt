@@ -86,13 +86,12 @@ class SmartMarketIntelligenceTest {
         assertTrue("Must include Lowest Price Found offers", lowestPriceOffers.isNotEmpty())
         assertTrue("Must include Branded offers", brandedOffers.isNotEmpty())
 
-        // Verify lowest price found item is Blue Heaven Hyper Stay Liquid Matte Lipstick at ₹97 on Amazon India
+        // Verify lowest price found item is ₹35.0 on Amazon India
         val minLowest = lowestPriceOffers.minOf { it.price }
-        assertEquals("Lowest price found must be 97.0 on Amazon India", 97.0, minLowest, 0.01)
-        assertTrue("Lowest price title should be Blue Heaven", lowestPriceOffers.first().title.contains("Blue Heaven", ignoreCase = true))
+        assertEquals("Lowest price found must be 35.0 on Amazon India", 35.0, minLowest, 0.01)
 
         val amzLowest = lowestPriceOffers.find { it.store == "Amazon India" }
-        assertEquals("Amazon India price must be 97.0", 97.0, amzLowest?.price ?: 0.0, 0.01)
+        assertEquals("Amazon India price must be 35.0", 35.0, amzLowest?.price ?: 0.0, 0.01)
 
         // Verify branded item is Maybelline at ₹499
         val minBranded = brandedOffers.minOf { it.price }
@@ -106,7 +105,7 @@ class SmartMarketIntelligenceTest {
         assertTrue("Must include Flipkart", storeNames.contains("Flipkart"))
 
         // Verify summary lowest price
-        assertEquals("Summary lowest price should be 97.0", 97.0, result.summary?.lowestPrice ?: 0.0, 0.01)
+        assertEquals("Summary lowest price should be 35.0", 35.0, result.summary?.lowestPrice ?: 0.0, 0.01)
     }
 
     @Test
@@ -340,6 +339,15 @@ class SmartMarketIntelligenceTest {
         val tvResult = SmartMarketIntelligence.generateMarketComparison("TCL 55 inch QLED TV")
         val tvAmz = tvResult.stores.first { it.store == "Amazon India" }
         assertEquals("https://www.amazon.in/s?k=TCL+55+inch+QLED+TV&tag=pajonline-21", tvAmz.url)
+    }
+
+    @Test
+    fun testLenovoMobileMatchesSmartphoneNotLaptop() {
+        val result = SmartMarketIntelligence.generateMarketComparison("lenovo mobile")
+        assertTrue("Stores must not be empty", result.stores.isNotEmpty())
+        val first = result.stores.first()
+        assertFalse("lenovo mobile must NOT return Laptop: ${first.title}", first.title.contains("Laptop", ignoreCase = true))
+        assertTrue("lenovo mobile should return Smartphone/Mobile: ${first.title}", first.title.contains("Lenovo", ignoreCase = true))
     }
 }
 

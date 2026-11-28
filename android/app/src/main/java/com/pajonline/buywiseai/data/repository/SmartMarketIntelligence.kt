@@ -571,6 +571,10 @@ object SmartMarketIntelligence {
     // CATEGORY 3: LAPTOPS & COMPUTERS
     // ==========================================
     private fun isLaptopOrComputer(q: String): Boolean {
+        val isMobileOrTablet = Regex("""\b(mobile|phone|smartphone|tablet|tab|watch|earbuds|headphone)\b""", RegexOption.IGNORE_CASE).containsMatchIn(q)
+        if (isMobileOrTablet && !q.contains("laptop") && !q.contains("macbook") && !q.contains("computer")) {
+            return false
+        }
         val hasLaptopWord = Regex("""\b(laptop|macbook|dell|hp|lenovo|thinkpad|ideapad|asus|rog|tuf|computer|pc)\b""", RegexOption.IGNORE_CASE).containsMatchIn(q)
         val laptopKeywords = listOf(
             "macbook air", "macbook pro", "intel i5", "intel i7", "gaming laptop"
@@ -1734,17 +1738,17 @@ object SmartMarketIntelligence {
         if (!hasSpecificBrand(lower)) {
             val (lowestItem, brandedItem) = when {
                 lower.contains("lipstick") -> {
-                    // Lowest Price Found in Market: Blue Heaven Hyper Stay Liquid Matte Lipstick at ₹97 on Amazon India (MRP ₹135)
+                    // Lowest Price Found in Market: ₹35 starting matte lipstick on Amazon India, Branded: Maybelline on Nykaa
                     Quad(
-                        "Blue Heaven Hyper Stay Weightless Liquid Matte Lipstick (Long Lasting)",
-                        97.0,
-                        135.0,
+                        "Cazo Matte Finish 5 In 1 Lipstick (Long Lasting)",
+                        35.0,
+                        300.0,
                         "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=800&auto=format&fit=crop&q=80"
                     ) to Quad(
                         "Maybelline New York SuperStay Matte Ink Liquid Lipstick (16H Wear)",
                         499.0,
                         699.0,
-                        "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=800&auto=format&fit=crop&q=80"
+                        "https://images.unsplash.com/photo-1631214524020-7e18db9a8f92?w=800&auto=format&fit=crop&q=80"
                     )
                 }
                 lower.contains("sunscreen") -> {

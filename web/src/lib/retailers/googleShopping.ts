@@ -45,6 +45,27 @@ function storeToRetailerId(storeName: string): string {
   return storeName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'google_shopping';
 }
 
+function buildDirectStoreUrlIfGoogleRedirect(rawUrl: string, storeName: string, productTitle: string): string {
+  if (!rawUrl.includes('google.com/search')) {
+    return rawUrl;
+  }
+  const enc = encodeURIComponent(productTitle);
+  const lower = storeName.toLowerCase();
+  if (lower.includes('amazon')) return `https://www.amazon.in/s?k=${enc}&tag=pajonline-21`;
+  if (lower.includes('flipkart')) return `https://www.flipkart.com/search?q=${enc}`;
+  if (lower.includes('nykaa')) return `https://www.nykaa.com/search/result/?q=${enc}`;
+  if (lower.includes('myntra')) {
+    const slug = productTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `https://www.myntra.com/${slug || enc}`;
+  }
+  if (lower.includes('ajio')) return `https://www.ajio.com/search/?text=${enc}`;
+  if (lower.includes('meesho')) return `https://www.meesho.com/search?q=${enc}`;
+  if (lower.includes('croma')) return `https://www.croma.com/searchB?q=${enc}%3Arelevance&text=${enc}`;
+  if (lower.includes('reliance')) return `https://www.reliancedigital.com/search?q=${enc}:relevance`;
+  if (lower.includes('tata') || lower.includes('cliq')) return `https://www.tatacliq.com/search/?searchCategory=all&text=${enc}`;
+  return rawUrl;
+}
+
 export class GoogleShoppingAdapter implements RetailerAdapter {
   id = 'google_shopping';
   name = 'Google Shopping Live';
@@ -98,7 +119,7 @@ export class GoogleShoppingAdapter implements RetailerAdapter {
       if (serperKey) {
         const resp = await axios.post(
           'https://google.serper.dev/shopping',
-          { q: cleanQuery, gl: 'in', hl: 'en', num: 15 },
+          { q: cleanQuery, gl: 'in', hl: 'en', num: 30 },
           {
             headers: {
               'X-API-KEY': serperKey,
@@ -114,11 +135,12 @@ export class GoogleShoppingAdapter implements RetailerAdapter {
           const url = typeof item.link === 'string' ? item.link : '';
           const title = typeof item.title === 'string' ? item.title.trim() : '';
           if (!title || price <= 0 || !url.startsWith('http')) continue;
+          const storeName = normalizeStoreName(item.source);
           rawItems.push({
             title,
-            store: normalizeStoreName(item.source),
+            store: storeName,
             price,
-            url,
+            url: buildDirectStoreUrlIfGoogleRedirect(url, storeName, title),
             imageUrl: typeof item.imageUrl === 'string' ? item.imageUrl : undefined,
             rating: typeof item.rating === 'number' ? item.rating : undefined,
             reviewCount: typeof item.ratingCount === 'number' ? item.ratingCount : undefined,
@@ -145,11 +167,12 @@ export class GoogleShoppingAdapter implements RetailerAdapter {
             : (typeof item.product_link === 'string' ? item.product_link : '');
           const title = typeof item.title === 'string' ? item.title.trim() : '';
           if (!title || price <= 0 || !url.startsWith('http')) continue;
+          const storeName = normalizeStoreName(item.source);
           rawItems.push({
             title,
-            store: normalizeStoreName(item.source),
+            store: storeName,
             price,
-            url,
+            url: buildDirectStoreUrlIfGoogleRedirect(url, storeName, title),
             imageUrl: typeof item.thumbnail === 'string' ? item.thumbnail : undefined,
             rating: typeof item.rating === 'number' ? item.rating : undefined,
             reviewCount: typeof item.reviews === 'number' ? item.reviews : undefined,

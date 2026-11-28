@@ -17,6 +17,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -108,7 +109,6 @@ fun SearchScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val listState = rememberLazyListState()
-    var isHeaderVisible by remember { mutableStateOf(true) }
     var selectedTierFilter by remember { mutableStateOf("ALL") }
     var selectedViewMode by remember { mutableStateOf("BEST_MATCHES") } // BEST_MATCHES | SAME_PRODUCT | ALL_STORES
 
@@ -134,7 +134,6 @@ fun SearchScreen(
             historyRepo.saveSearch(searchStr, activeUserId)
             historySuggestions = historyRepo.getSuggestions(searchStr, activeUserId)
         }
-        isHeaderVisible = true
         selectedTierFilter = "ALL"
         selectedViewMode = "BEST_MATCHES"
         coroutineScope.launch {
@@ -153,29 +152,8 @@ fun SearchScreen(
     }
     val uiState by viewModel.uiState.collectAsState()
 
-    // NestedScrollConnection: Swiping finger UP (delta < 0) collapses header for full screen product viewing.
-    // Swiping finger DOWN (delta > 0) smoothly restores header & search controls.
-    val nestedScrollConnection = remember(uiState) {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (uiState is SmartCompareUiState.Success) {
-                    val delta = available.y
-                    if (delta < -12f && isHeaderVisible) {
-                        isHeaderVisible = false
-                    } else if (delta > 12f && !isHeaderVisible) {
-                        isHeaderVisible = true
-                    }
-                }
-                return Offset.Zero
-            }
-        }
-    }
-
-    // Auto-restore header when reaching the top item
-    LaunchedEffect(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset) {
-        if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset <= 4) {
-            isHeaderVisible = true
-        }
+    val showMiniHeader by remember {
+        derivedStateOf { uiState is SmartCompareUiState.Success && listState.firstVisibleItemIndex >= 1 }
     }
 
     var voiceState by remember { mutableStateOf(com.pajonline.buywiseai.core.voice.VoiceSearchState.IDLE) }
@@ -365,26 +343,14 @@ fun SearchScreen(
         color = Color(0xFF0C0A14)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .nestedScroll(nestedScrollConnection)
+            modifier = Modifier.fillMaxSize()
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 14.dp)
-            ) {
-                // Collapsible Header Section: Smoothly collapses up on scroll for full-screen products viewing
-                AnimatedVisibility(
-                    visible = isHeaderVisible,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
+            val renderSearchHeader: @Composable () -> Unit = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp, bottom = 6.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 10.dp, bottom = 6.dp)
-                    ) {
                         // Header Bar
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -614,10 +580,19 @@ fun SearchScreen(
 
                         // Non-Intrusive AdMob Banner Ad View
                         com.pajonline.buywiseai.core.ads.BannerAdView()
-                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 14.dp)
+            ) {
+                if (uiState !is SmartCompareUiState.Success) {
+                    renderSearchHeader()
                 }
 
-                // Results Container: Expands to full screen when header collapses
+                // Results Container: Unified scroll when Success so there is zero layout jump or bounce-back
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -708,13 +683,11 @@ fun SearchScreen(
                                 LazyColumn(
                                     state = listState,
                                     modifier = Modifier.fillMaxSize(),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 90.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    // Top spacer when header is collapsed so floating pill has breathing room
-                                    if (!isHeaderVisible) {
-                                        item(key = "fullscreen_top_padding") {
-                                            Spacer(modifier = Modifier.height(46.dp))
-                                        }
+                                    item(key = "search_header") {
+                                        renderSearchHeader()
                                     }
 
                                     // Summary Metrics Bar (inside LazyColumn to scroll naturally off screen)
@@ -1737,9 +1710,9 @@ fun SearchScreen(
                 }
             }
 
-            // Floating Mini-Header Pill when in Full-Screen Mode (!isHeaderVisible)
+            // Floating Mini-Header Pill when scrolled past the search header
             AnimatedVisibility(
-                visible = !isHeaderVisible,
+                visible = showMiniHeader,
                 enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
                 exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
                 modifier = Modifier
@@ -1752,7 +1725,11 @@ fun SearchScreen(
                     border = BorderStroke(1.dp, BuyWiseCyan.copy(alpha = 0.6f)),
                     shadowElevation = 8.dp,
                     modifier = Modifier
-                        .clickable { isHeaderVisible = true }
+                        .clickable {
+                            coroutineScope.launch {
+                                listState.animateScrollToItem(0)
+                            }
+                        }
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) {
                     Row(
