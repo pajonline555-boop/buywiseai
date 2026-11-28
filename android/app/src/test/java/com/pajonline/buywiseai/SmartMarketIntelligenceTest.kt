@@ -159,7 +159,7 @@ class SmartMarketIntelligenceTest {
         assertTrue("Must include Branded offers for shoes", brandedOffers.isNotEmpty())
 
         val minLowest = lowestPriceOffers.minOf { it.price }
-        assertEquals("Lowest price shoes must be 472.0 on Amazon India", 472.0, minLowest, 0.01)
+        assertEquals("Lowest price shoes must be 261.0 on Amazon India", 261.0, minLowest, 0.01)
     }
 
     @Test
@@ -177,9 +177,9 @@ class SmartMarketIntelligenceTest {
         assertTrue("Title should mention Hopscotch or Dress: ${hopscotchOffer.title}", 
             hopscotchOffer.title.contains("Hopscotch", ignoreCase = true) || hopscotchOffer.title.contains("Dress", ignoreCase = true))
         
-        // Lowest price on Amazon India is ₹449.0, no BuyWise Store in non-inventory fashion
+        // Lowest price on Amazon India is ₹299.0, no BuyWise Store in non-inventory fashion
         val minLowest = lowestPriceOffers.minOf { it.price }
-        assertEquals("Lowest price girl dress should be 449.0 on Amazon India", 449.0, minLowest, 0.01)
+        assertEquals("Lowest price girl dress should be 299.0 on Amazon India", 299.0, minLowest, 0.01)
         assertEquals("Amazon India", lowestPriceOffers.first().store)
         assertTrue("Non-inventory search must not contain BuyWise Store", result.stores.none { it.store.contains("BuyWise") })
 
@@ -201,7 +201,7 @@ class SmartMarketIntelligenceTest {
         assertTrue("Title should contain dress: ${lowest.title}", lowest.title.contains("Dress", ignoreCase = true))
         
         val minLowest = lowestPriceOffers.minOf { it.price }
-        assertEquals("Lowest price women dress should be 599.0 on Amazon India", 599.0, minLowest, 0.01)
+        assertEquals("Lowest price women dress should be 399.0 on Amazon India", 399.0, minLowest, 0.01)
         assertEquals("Amazon India", lowest.store)
         assertTrue("Non-inventory search must not contain BuyWise Store", result.stores.none { it.store.contains("BuyWise") })
     }

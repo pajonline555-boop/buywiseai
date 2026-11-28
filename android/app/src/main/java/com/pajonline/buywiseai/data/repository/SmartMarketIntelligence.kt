@@ -1372,13 +1372,13 @@ object SmartMarketIntelligence {
 
             // Amazon India is the LOWEST PRICE FOUND for all products not in our inventory
             val amzLowPrice = when {
-                isGirlDress -> 449.0
-                isDress -> 599.0
-                isKurti -> 249.0
-                isSaree -> 299.0
-                isLancer -> 472.0
+                isGirlDress -> 299.0
+                isDress -> 399.0
+                isKurti -> 199.0
+                isSaree -> 249.0
+                isLancer -> 261.0
                 isKamarbandh -> 499.0
-                else -> (lowestItem.second - 50.0).coerceAtLeast(199.0)
+                else -> (lowestItem.second - 50.0).coerceAtLeast(179.0)
             }
             val fkLowPrice = amzLowPrice + 30.0
             val meeshoLowPrice = amzLowPrice + 40.0
