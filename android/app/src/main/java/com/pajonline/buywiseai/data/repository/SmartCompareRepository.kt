@@ -70,7 +70,7 @@ class SmartCompareRepository(
                 }
 
                 if (response == null) {
-                    android.util.Log.w("SmartCompareRepo", "API timeout for '$cleanQuery' after ${timeoutMs}ms")
+                    runCatching { android.util.Log.w("SmartCompareRepo", "API timeout for '$cleanQuery' after ${timeoutMs}ms") }
                     // Check for honest cached fallback
                     val cached = getCached(cleanQuery)
                     if (cached != null) {
@@ -272,7 +272,7 @@ class SmartCompareRepository(
                     return@withContext Result.success(sanitizedResponse)
                 } else {
                     val code = response.code()
-                    android.util.Log.w("SmartCompareRepo", "API HTTP $code for '$cleanQuery'")
+                    runCatching { android.util.Log.w("SmartCompareRepo", "API HTTP $code for '$cleanQuery'") }
                     val errBody = try {
                         response.errorBody()?.string()
                     } catch (e: Exception) {
@@ -319,7 +319,7 @@ class SmartCompareRepository(
                     ComparisonNetworkException("Network error connecting to comparison engine.", e)
                 )
             } catch (e: Exception) {
-                android.util.Log.e("SmartCompareRepo", "Deserialization/processing error for '$cleanQuery': ${e.message}", e)
+                runCatching { android.util.Log.e("SmartCompareRepo", "Deserialization/processing error for '$cleanQuery': ${e.message}", e) }
                 // Malformed JSON / HTML / Deserialization error
                 if (allowDevMockFallback) {
                     val mock = SmartMarketIntelligence.generateMarketComparison(cleanQuery)
