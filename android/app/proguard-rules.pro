@@ -20,9 +20,11 @@
 -keep class com.pajonline.buywiseai.BuyWiseApplication { *; }
 -keep class com.pajonline.buywiseai.core.notifications.BuyWiseFirebaseMessagingService { *; }
 
-# Keep ALL BuyWise AI Core, Domain, Data, ViewModels, Repositories, and Utilities from stripping
--keep class com.pajonline.buywiseai.** { *; }
--keepclassmembers class com.pajonline.buywiseai.** { *; }
+# Keep Gson Data Models & Update Models from field renaming/stripping while allowing R8 tree-shaking of unused app code
+-keep class com.pajonline.buywiseai.data.model.** { *; }
+-keepclassmembers class com.pajonline.buywiseai.data.model.** { *; }
+-keep class com.pajonline.buywiseai.core.update.AppVersionInfo { *; }
+-keep class com.pajonline.buywiseai.core.update.UpdateCheckStatus { *; }
 -keep class com.pajonline.buywiseai.BuildConfig { *; }
 -keepclassmembers class com.pajonline.buywiseai.BuildConfig { *; }
 

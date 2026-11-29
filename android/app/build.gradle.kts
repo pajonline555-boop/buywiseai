@@ -14,8 +14,8 @@ android {
         applicationId = "com.pajonline.buywiseai"
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.1.2"
+        versionCode = 15
+        versionName = "1.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -114,7 +114,6 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
-    implementation(libs.mlkit.face.detection)
 
     // Testing
     testImplementation(libs.junit)

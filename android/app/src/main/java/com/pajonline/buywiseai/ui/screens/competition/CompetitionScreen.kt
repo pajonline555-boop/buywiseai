@@ -499,15 +499,6 @@ fun CompetitionScreen(
                         EmptyChallengeGalleryCard(
                             onEnterNow = { showSubmitDialog = true },
                             onTryOutfit = {
-                                if (activeComp != null) {
-                                    com.pajonline.buywiseai.ui.screens.vto.VtoSessionState.setTarget(
-                                        title = activeComp.featuredProductTitle,
-                                        imageUrl = activeComp.featuredProductImage,
-                                        price = activeComp.featuredProductPrice,
-                                        compId = activeComp.id,
-                                        retailer = activeComp.retailer
-                                    )
-                                }
                                 onNavigateToVto()
                             }
                         )
@@ -1417,10 +1408,7 @@ private fun SubmitEntryDialog(
     var youtubeUrl by remember { mutableStateOf("") }
     var submissionType by remember { mutableStateOf("REAL_DRESSED") }
     var selectedImageUri by remember {
-        mutableStateOf<String?>(
-            com.pajonline.buywiseai.ui.screens.vto.VtoSessionState.lastGeneratedLookUri
-                ?: activeComp?.featuredProductImage
-        )
+        mutableStateOf<String?>(activeComp?.featuredProductImage)
     }
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
     var is18Plus by remember { mutableStateOf(false) }

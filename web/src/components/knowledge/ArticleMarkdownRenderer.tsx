@@ -64,8 +64,8 @@ export const ArticleMarkdownRenderer: React.FC<ArticleMarkdownRendererProps> = (
         );
       }
 
-      // Regular text string
-      return t(part);
+      // Regular text string (only translate short phrases/labels to avoid unnecessary overhead)
+      return part.length > 60 ? part : t(part);
     });
   };
 

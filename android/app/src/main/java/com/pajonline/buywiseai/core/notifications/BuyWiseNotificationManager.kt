@@ -69,6 +69,7 @@ object BuyWiseNotificationManager {
         startRealtimeNotificationListener(context)
         startLinkedDeviceListener(context)
         syncLinkedDeviceState(context)
+        DailyKnowledgeNotificationReceiver.scheduleDaily8pmNotification(context)
     }
 
     /**

@@ -47,6 +47,11 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       return currentDict[keyOrText] || TRANSLATIONS.en[keyOrText];
     }
 
+    // Skip expensive reverse dictionary scan for long content / article paragraphs (not translation keys)
+    if (keyOrText.length > 80) {
+      return keyOrText;
+    }
+
     // Helper to normalize strings for reverse text matching (strip emojis/extra symbols)
     const normalize = (str: string) =>
       str

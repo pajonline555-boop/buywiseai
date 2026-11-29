@@ -4,11 +4,16 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.view.View
+import android.webkit.SslErrorHandler
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.net.http.SslError
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -217,6 +222,7 @@ fun WebViewerScreen(
                                     }
                                 }
                             }
+                            setLayerType(View.LAYER_TYPE_HARDWARE, null)
                             webViewClient = object : WebViewClient() {
                                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                                     isLoading = true
@@ -226,6 +232,34 @@ fun WebViewerScreen(
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     isLoading = false
                                     url?.let { currentUrl = it }
+                                }
+
+                                override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                                    super.onReceivedError(view, request, error)
+                                    if (request?.isForMainFrame == true) {
+                                        isLoading = false
+                                        android.util.Log.e("WebViewerScreen", "Main frame load error: ${error?.description}")
+                                    }
+                                }
+
+                                override fun onReceivedSslError(view: WebView?, handler: SslErrorHandler?, error: SslError?) {
+                                    android.util.Log.w("WebViewerScreen", "SSL Warning, proceeding: $error")
+                                    handler?.proceed()
+                                }
+
+                                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                                    val nextUrl = request?.url?.toString() ?: return false
+                                    if (nextUrl.startsWith("http://") || nextUrl.startsWith("https://")) {
+                                        currentUrl = nextUrl
+                                        return false
+                                    }
+                                    return try {
+                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(nextUrl))
+                                        ctx.startActivity(intent)
+                                        true
+                                    } catch (e: Exception) {
+                                        false
+                                    }
                                 }
                             }
                             loadUrl(initialUrl)

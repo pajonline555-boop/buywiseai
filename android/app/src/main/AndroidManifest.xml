@@ -94,6 +94,10 @@
             </intent-filter>
         </service>
 
+        <receiver
+            android:name=".core.notifications.DailyKnowledgeNotificationReceiver"
+            android:exported="false" />
+
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="buywise_competition_channel" />
