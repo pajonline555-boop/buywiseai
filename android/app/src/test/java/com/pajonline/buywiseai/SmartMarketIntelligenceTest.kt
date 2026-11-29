@@ -349,6 +349,28 @@ class SmartMarketIntelligenceTest {
         assertFalse("lenovo mobile must NOT return Laptop: ${first.title}", first.title.contains("Laptop", ignoreCase = true))
         assertTrue("lenovo mobile should return Smartphone/Mobile: ${first.title}", first.title.contains("Lenovo", ignoreCase = true))
     }
+
+    @Test
+    fun testMayaKnowledgeEngineDetailedCompareAndChallengeWithYoutube() {
+        // 1. English query containing "par" ("compare") must stay in English and give step-by-step procedure
+        val compareReply = com.pajonline.buywiseai.data.ai.MayaKnowledgeEngine.getRichAnswer(
+            query = "procedure to compare",
+            userLangCode = "en"
+        )
+        assertEquals("SMARTCOMPARE", compareReply.category)
+        assertTrue("Compare reply must be in English, not Hinglish", compareReply.text.contains("Step-by-Step", ignoreCase = true))
+        assertTrue("Compare reply must mention Voice & Photo Search", compareReply.text.contains("Voice Search") && compareReply.text.contains("Search by Photo"))
+        assertEquals(com.pajonline.buywiseai.data.ai.MayaKnowledgeEngine.OFFICIAL_YOUTUBE_SHORTS_URL, compareReply.youtubeUrl)
+
+        // 2. Challenge participation query must give step-by-step steps + YouTube guide link
+        val challengeReply = com.pajonline.buywiseai.data.ai.MayaKnowledgeEngine.getRichAnswer(
+            query = "how to participate in challenge",
+            userLangCode = "en"
+        )
+        assertEquals("COMPETITION", challengeReply.category)
+        assertTrue("Challenge reply must explain Submit Your Look", challengeReply.text.contains("Submit Your Look"))
+        assertEquals(com.pajonline.buywiseai.data.ai.MayaKnowledgeEngine.OFFICIAL_YOUTUBE_SHORTS_URL, challengeReply.youtubeUrl)
+    }
 }
 
 
