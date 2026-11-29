@@ -225,6 +225,29 @@ export default function Chatbot() {
                   boxShadow: m.role === 'user' ? '0 4px 15px rgba(255, 0, 127, 0.3)' : 'none'
                 }}>
                   {m.content ? (t(m.content) || m.content) : m.error || (m.role === 'assistant' ? 'Unable to load AI response.' : '')}
+                  {m.role === 'assistant' && m.youtubeUrl && (
+                    <a
+                      href={m.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        marginTop: '10px',
+                        padding: '8px 12px',
+                        borderRadius: '10px',
+                        background: 'rgba(255, 0, 51, 0.2)',
+                        border: '1px solid rgba(255, 68, 68, 0.5)',
+                        color: '#ffffff',
+                        fontSize: '12px',
+                        fontWeight: 800,
+                        textDecoration: 'none',
+                      }}
+                    >
+                      {m.youtubeLabel || '▶ Watch Guide on YouTube'} ↗
+                    </a>
+                  )}
                 </div>
               </div>
             ))}
@@ -244,9 +267,9 @@ export default function Chatbot() {
           {/* Quick Prompt Pills */}
           <div style={{ padding: '8px 16px', display: 'flex', gap: '6px', overflowX: 'auto', background: 'rgba(0,0,0,0.3)', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
             {[
-              { text: "👗 Help try on a Saree", prompt: "How do I try on a Kanjivaram Silk Saree in the AI Trial Room?" },
-              { text: "📱 iPhone 17 deals", prompt: "What is the lowest price for iPhone 17 across Amazon and Flipkart?" },
-              { text: "🏆 Competition Info", prompt: "How do I enter and win the Weekly BuyWise Try-On Challenge?" },
+              { text: "🔍 How to Compare", prompt: "What is the step-by-step procedure to compare products?" },
+              { text: "🏆 Challenge & Video", prompt: "How do I participate in the BuyWise Fashion Challenge?" },
+              { text: "📱 Best Deals", prompt: "How does BuyWise find the lowest verified prices?" },
             ].map((p, idx) => (
               <button
                 key={idx}

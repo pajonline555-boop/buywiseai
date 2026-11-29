@@ -1,0 +1,21 @@
+name: Daily 8 PM IST Shopping Guide & Notification
+
+on:
+  schedule:
+    # 14:30 UTC = 20:00 (8:00 PM) IST every day
+    - cron: '30 14 * * *'
+  workflow_dispatch:
+
+jobs:
+  publish-daily-article:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger 8 PM IST Daily Knowledge Hub Article & User Notification
+        run: |
+          CRON_TOKEN="${{ secrets.CRON_SECRET }}"
+          if [ -z "$CRON_TOKEN" ]; then
+            CRON_TOKEN="buywise_cron_secret_prod_key_2026"
+          fi
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${CRON_TOKEN}" \
+            "https://buywiseai.pajonline.co.in/api/notifications/cron?window=EVENING_20_10"

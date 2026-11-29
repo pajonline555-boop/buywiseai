@@ -15,8 +15,8 @@ import { I18nProvider } from "@/lib/i18n/i18nContext";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://buywiseai.pajonline.co.in"),
-  title: "BuyWise AI | Ultimate Product Comparison & Smart Price Drop Alerts",
-  description: "Compare live product prices across Amazon India, Flipkart, Myntra, Croma & Meesho with AI-driven deal analysis and AI Virtual Try-On.",
+  title: "BuyWise AI | Live Price Comparison Across 14+ Indian Stores & Smart Alerts",
+  description: "Compare real-time lowest prices across Amazon India, Flipkart, Myntra, AJIO, Nykaa, Croma & 14+ Indian stores with Maya AI, instant price drop alerts, and E-E-A-T Shopping Knowledge Hub.",
   manifest: "/manifest.json",
   alternates: {
     canonical: "https://buywiseai.pajonline.co.in",
@@ -33,8 +33,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "BuyWise AI | Ultimate Product Comparison & Smart Price Drop Alerts",
-    description: "Compare live product prices across Amazon India, Flipkart, Myntra, Croma & Meesho with AI-driven deal analysis and AI Virtual Try-On.",
+    title: "BuyWise AI | Live Price Comparison Across 14+ Indian Stores",
+    description: "Find real-time verified lowest prices across Amazon India, Flipkart, Myntra, AJIO, Nykaa & Croma with Maya AI and daily 8 PM IST smart shopping guides.",
     url: "https://buywiseai.pajonline.co.in",
     siteName: "BuyWise AI",
     images: [
@@ -50,8 +50,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "BuyWise AI | Ultimate Product Comparison & Smart Price Drop Alerts",
-    description: "Compare live product prices across Amazon India, Flipkart, Myntra, Croma & Meesho with AI-driven deal analysis and AI Virtual Try-On.",
+    title: "BuyWise AI | Live Price Comparison & Smart Shopping Guides",
+    description: "Compare real-time lowest prices across Amazon India, Flipkart, Myntra, AJIO & 14+ stores with Maya AI.",
     images: ["/logo-icon.png"],
   },
 };

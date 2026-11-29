@@ -31,8 +31,12 @@ export interface MayaAnswerResult {
   isAuthoritative: boolean;
   requiresLiveBackendData: boolean;
   languageUsed: MayaLanguage;
+  youtubeUrl?: string;
+  youtubeLabel?: string;
   updatedContext?: ConversationContext;
 }
+
+const OFFICIAL_YOUTUBE_SHORTS_URL = 'https://www.youtube.com/@BUYWISEAI-u8n/shorts';
 
 // In-memory log of unanswered questions for Admin Review Queue
 export const MAYA_UNANSWERED_QUESTIONS: UnansweredQuestionRecord[] = [];
@@ -123,7 +127,8 @@ export class MayaKnowledgeService {
     if (q.includes('competition') || q.includes('challenge') || q.includes('contest') || q.includes('leaderboard')) return 'COMPETITION_GENERAL';
 
     // 3. Product Search & SmartCompare
-    if (q.includes('smartcompare') || q.includes('compare price') || q.includes('14 stores') || q.includes('cheap price') || q.includes('compare phones') || q.includes('lowest price')) return 'SMARTCOMPARE';
+    if (q.includes('smartcompare') || q.includes('compare') || q.includes('procedure') || q.includes('14 stores') || q.includes('cheap price') || q.includes('lowest price') || q.includes('photo search')) return 'SMARTCOMPARE';
+    if (q.includes('take part') || q.includes('participate') || q.includes('how to enter') || q.includes('challenge') || q.includes('youtube') || q.includes('video')) return 'COMPETITION_ENTRY';
     if (q.includes('ad') || q.includes('advertisement') || q.includes('product page') || q.includes('/product/')) return 'PRODUCT_AD';
     if (q.includes('search') || q.includes('find product')) return 'PRODUCT_SEARCH';
     if (q.includes('trust score') || q.includes('value score')) return 'PRODUCT_DETAILS';
@@ -169,8 +174,8 @@ export class MayaKnowledgeService {
     const hindiScript = /[\u0900-\u097F]/;
     if (hindiScript.test(query)) return 'hi';
 
-    const hinglishWords = ['kya', 'kaise', 'kahan', 'kab', 'hai', 'hain', 'mein', 'par', 'kar', 'karo', 'mujhe', 'baare', 'bhi', 'kya', 'hoge'];
-    if (hinglishWords.some((w) => q.includes(w))) return 'hinglish';
+    const hinglishRegex = /\b(kya|kaise|kahan|kab|hai|hain|mein|par|kar|karo|mujhe|baare|bhi|hoge|batao|dikhao|chahiye)\b/;
+    if (hinglishRegex.test(q)) return 'hinglish';
 
     return 'en';
   }
@@ -226,12 +231,21 @@ export class MayaKnowledgeService {
         lastUpdatedTimestamp: Date.now(),
       };
 
+      const includeYoutube = intent === 'COMPETITION_ENTRY' || intent === 'COMPETITION_GENERAL' || intent === 'SMARTCOMPARE';
+      const youtubeLabel = includeYoutube
+        ? (intent === 'COMPETITION_ENTRY' || intent === 'COMPETITION_GENERAL'
+            ? (lang === 'hi' ? '▶ YouTube पर Challenge गाइड वीडियो देखें' : lang === 'hinglish' ? '▶ YouTube par Challenge Guide Video Dekhein' : '▶ Watch Challenge Guide on YouTube')
+            : (lang === 'hi' ? '▶ YouTube पर BuyWise AI डेमो वीडियो देखें' : lang === 'hinglish' ? '▶ YouTube par BuyWise AI Demo Video Dekhein' : '▶ Watch BuyWise AI Demo on YouTube'))
+        : undefined;
+
       return {
         answer: finalResponse,
         intent,
         isAuthoritative: true,
         requiresLiveBackendData: matchedFaq.requiresLiveBackendData,
         languageUsed: lang,
+        youtubeUrl: includeYoutube ? OFFICIAL_YOUTUBE_SHORTS_URL : undefined,
+        youtubeLabel,
         updatedContext: newContext,
       };
     }

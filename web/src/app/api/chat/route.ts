@@ -43,6 +43,8 @@ STRICT ANSWERING RULES:
               role: 'assistant',
               content: replyText.trim(),
               intent: kbResult.intent,
+              youtubeUrl: kbResult.youtubeUrl,
+              youtubeLabel: kbResult.youtubeLabel,
               isAuthoritative: true,
               context: kbResult.updatedContext
             });
@@ -58,6 +60,8 @@ STRICT ANSWERING RULES:
       role: 'assistant',
       content: kbResult.answer,
       intent: kbResult.intent,
+      youtubeUrl: kbResult.youtubeUrl,
+      youtubeLabel: kbResult.youtubeLabel,
       isAuthoritative: true,
       context: kbResult.updatedContext
     });

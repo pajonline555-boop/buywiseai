@@ -1,5 +1,8 @@
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
+import { doc, setDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { generateDailyAIKnowledgeArticle } from "@/lib/knowledge/store";
 import { scheduleNotificationWindow, dispatchScheduledNotification } from "@/lib/notifications/notificationScheduler";
 
 /**
@@ -56,9 +59,26 @@ export async function GET(request: NextRequest) {
     deepLink = "/compare";
   } else if (currentHour >= 17) {
     targetWindow = "EVENING_20_10";
-    title = "Gen-G Store Evening Drop";
-    body = "Explore trending partner products & new Virtual Try-On styles!";
-    deepLink = "/geng";
+    title = "📚 Today's Shopping Guide (8 PM Daily)";
+    body = "Spot fake sale discounts, verify live coupons & find true lowest prices across Amazon & Flipkart!";
+    deepLink = "/knowledge";
+  }
+
+  // Generate & publish today's daily E-E-A-T & GEO Knowledge Hub article for the 8 PM IST window
+  let generatedArticleSlug: string | null = null;
+  if (targetWindow === "EVENING_20_10") {
+    const dailyArticle = generateDailyAIKnowledgeArticle();
+    generatedArticleSlug = dailyArticle.slug;
+    title = `📚 8 PM Guide: ${dailyArticle.title}`;
+    body = dailyArticle.excerpt;
+    deepLink = `/knowledge/${dailyArticle.slug}`;
+    try {
+      if (db && !isVerificationMode) {
+        await setDoc(doc(db, "knowledge_articles", dailyArticle.slug), dailyArticle, { merge: true });
+      }
+    } catch (err) {
+      console.warn("Firestore daily knowledge_articles publish notice:", err);
+    }
   }
 
   if (isVerificationMode) {
@@ -88,6 +108,8 @@ export async function GET(request: NextRequest) {
     scheduledTimeIST: job.scheduledTimeIST,
     jobStatus: job.status,
     dispatched,
+    generatedArticleSlug,
+    deepLink,
     idempotencyKey: job.idempotencyKey,
     timezone: "Asia/Kolkata"
   });

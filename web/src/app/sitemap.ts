@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { getProductionProducts } from "@/lib/categoryData";
 import { isIndexableProduct } from "@/lib/seo/productSeo";
+import { KNOWLEDGE_ARTICLES } from "@/lib/knowledge/store";
 
 export const dynamic = "force-static";
 
@@ -14,8 +15,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/categories",
     "/coupons",
     "/search",
-    "/try-on",
+    "/competition",
+    "/partners",
+    "/download-app",
     "/knowledge",
+    "/blog",
     "/faq",
     "/affiliate-disclosure",
     "/privacy-policy",
@@ -27,6 +31,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
     changeFrequency: route === "" ? "daily" : "weekly",
     priority: route === "" ? 1.0 : 0.8
+  }));
+
+  const knowledgeEntries: MetadataRoute.Sitemap = KNOWLEDGE_ARTICLES.map(article => ({
+    url: `${baseUrl}/knowledge/${encodeURIComponent(article.slug)}`,
+    lastModified: article.updatedAt || now,
+    changeFrequency: "weekly" as const,
+    priority: 0.85
   }));
 
   const productEntries: MetadataRoute.Sitemap = getProductionProducts()
@@ -41,5 +52,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-  return [...staticEntries, ...productEntries];
+  return [...staticEntries, ...knowledgeEntries, ...productEntries];
 }
