@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -68,7 +70,9 @@ import kotlinx.coroutines.launch
 
 data class ChatMessage(
     val sender: String, // "user" or "ai"
-    val text: String
+    val text: String,
+    val youtubeUrl: String? = null,
+    val youtubeLabel: String? = null
 )
 
 @Composable
@@ -215,7 +219,15 @@ fun AiAssistantBottomSheet(
             Spacer(modifier = Modifier.height(12.dp))
 
             // Chat Messages List (Seamless Boxless Layout)
+            val chatListState = rememberLazyListState()
+            LaunchedEffect(messages.size) {
+                if (messages.isNotEmpty()) {
+                    chatListState.animateScrollToItem(messages.size - 1)
+                }
+            }
+
             LazyColumn(
+                state = chatListState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(260.dp),
@@ -241,12 +253,44 @@ fun AiAssistantBottomSheet(
                                 )
                                 .padding(12.dp)
                         ) {
-                            Text(
-                                text = msg.text,
-                                fontSize = 13.sp,
-                                color = Color.White,
-                                lineHeight = 18.sp
-                            )
+                            Column {
+                                Text(
+                                    text = msg.text,
+                                    fontSize = 13.sp,
+                                    color = Color.White,
+                                    lineHeight = 18.sp
+                                )
+                                if (isAi && !msg.youtubeUrl.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(Color(0xFF331118), RoundedCornerShape(10.dp))
+                                            .border(1.dp, Color(0xFFFF0033).copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+                                            .clickable {
+                                                try {
+                                                    val intent = android.content.Intent(
+                                                        android.content.Intent.ACTION_VIEW,
+                                                        android.net.Uri.parse(msg.youtubeUrl)
+                                                    ).apply {
+                                                        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                    }
+                                                    context.startActivity(intent)
+                                                } catch (_: Exception) {}
+                                            }
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        Text(
+                                            text = msg.youtubeLabel ?: "▶ Watch Guide on YouTube",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFFFF6B6B)
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -353,19 +397,26 @@ fun AiAssistantBottomSheet(
                                 kotlinx.coroutines.delay(200)
                                 val currentLang = LanguageManager.currentLanguageCode
 
-                                val (responseText, updatedCategory) = MayaKnowledgeEngine.getAuthoritativeAnswer(
+                                val reply = MayaKnowledgeEngine.getRichAnswer(
                                     query = userQuery,
                                     userLangCode = currentLang,
                                     lastCategory = activeTopicContext,
                                     lastTimestamp = lastTopicTimestamp
                                 )
 
-                                if (updatedCategory != null) {
-                                    activeTopicContext = updatedCategory
+                                if (reply.category != null) {
+                                    activeTopicContext = reply.category
                                     lastTopicTimestamp = System.currentTimeMillis()
                                 }
 
-                                messages.add(ChatMessage("ai", responseText))
+                                messages.add(
+                                    ChatMessage(
+                                        sender = "ai",
+                                        text = reply.text,
+                                        youtubeUrl = reply.youtubeUrl,
+                                        youtubeLabel = reply.youtubeLabel
+                                    )
+                                )
                             }
                         }
                     },

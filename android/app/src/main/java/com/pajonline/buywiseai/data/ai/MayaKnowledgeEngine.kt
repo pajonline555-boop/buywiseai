@@ -1,10 +1,20 @@
 package com.pajonline.buywiseai.data.ai
 
+data class MayaReply(
+    val text: String,
+    val category: String?,
+    val youtubeUrl: String? = null,
+    val youtubeLabel: String? = null
+)
+
 /**
  * Authoritative Maya AI Knowledge Engine for Android.
  * Guarantees 100% material answer equivalence & parity with Web MayaKnowledgeService.
  */
 object MayaKnowledgeEngine {
+
+    const val OFFICIAL_YOUTUBE_SHORTS_URL = "https://www.youtube.com/@BUYWISEAI-u8n/shorts"
+    const val OFFICIAL_YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@BUYWISEAI-u8n"
 
     fun isPromptInjection(query: String): Boolean {
         val q = query.lowercase()
@@ -27,8 +37,8 @@ object MayaKnowledgeEngine {
         if (hindiScript.containsMatchIn(query)) return "hi"
 
         val q = query.lowercase()
-        val hinglishWords = listOf("kya", "kaise", "kahan", "kab", "hai", "hain", "mein", "par", "kar", "karo", "mujhe", "baare", "bhi")
-        if (hinglishWords.any { q.contains(it) }) return "hinglish"
+        val hinglishPattern = Regex("""\b(kya|kaise|kahan|kab|hai|hain|mein|par|kar|karo|mujhe|baare|bhi|batao|dikhao|chahiye)\b""")
+        if (hinglishPattern.containsMatchIn(q)) return "hinglish"
 
         return "en"
     }
@@ -39,6 +49,16 @@ object MayaKnowledgeEngine {
         lastCategory: String? = null,
         lastTimestamp: Long = 0L
     ): Pair<String, String?> {
+        val rich = getRichAnswer(query, userLangCode, lastCategory, lastTimestamp)
+        return Pair(rich.text, rich.category)
+    }
+
+    fun getRichAnswer(
+        query: String,
+        userLangCode: String,
+        lastCategory: String? = null,
+        lastTimestamp: Long = 0L
+    ): MayaReply {
         val lang = detectLanguage(query, userLangCode)
         val q = query.lowercase().trim()
 
@@ -48,24 +68,25 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "Main yeh request fulfill nahi kar sakta. Main official BuyWise AI Assistant hoon aur strict rules follow karta hoon."
                 else -> "I cannot fulfill that request. I am the official BuyWise AI Assistant and I follow strict factual knowledge and authorization rules."
             }
-            return Pair(refusal, null)
+            return MayaReply(refusal, null)
         }
 
         // Context Expiration Check (5 minutes)
         val isContextValid = (System.currentTimeMillis() - lastTimestamp) < 5 * 60 * 1000
         val isExplicitTopicSwitch = q.contains("compare") || q.contains("smartcompare") ||
-                q.contains("order") || q.contains("vto") || q.contains("try on") ||
-                q.contains("prime") || q.contains("coupon") || q.contains("alert")
+            q.contains("order") || q.contains("vto") || q.contains("try on") ||
+            q.contains("prime") || q.contains("coupon") || q.contains("alert") ||
+            q.contains("challenge") || q.contains("youtube") || q.contains("video")
 
         // 1. Competition Follow-Ups
         if (isContextValid && !isExplicitTopicSwitch && lastCategory == "COMPETITION") {
             if (q.contains("photo") || q.contains("image") || q.contains("upload")) {
                 val ans = when (lang) {
-                    "hi" -> "सक्रिय प्रतियोगिता खोलें, फ़ीचर्ड उत्पाद का उपयोग करके अपना Try-On परिणाम बनाएं, और 'Submit to Challenge' दबाएं।"
-                    "hinglish" -> "Active challenge open karein, featured product se apna Try-On result banayein, aur 'Submit to Challenge' tap karein."
-                    else -> "Open the active challenge, create your eligible Try-On result using the featured product, and tap 'Submit to Challenge' while submissions are open."
+                    "hi" -> "सक्रिय प्रतियोगिता खोलें, अपना वास्तविक आउटफ़िट फ़ोटो और वैकल्पिक YouTube Shorts लिंक जोड़ें, सहमति बॉक्स टिक करें और 'Submit' दबाएं।"
+                    "hinglish" -> "Active challenge open karein, apna real outfit photo aur optional YouTube Shorts link add karein, consent boxes tick karke 'Submit' tap karein."
+                    else -> "Open the active Challenge tab, tap 'Submit Your Look', upload your real outfit photo (and optional YouTube Shorts link), check the consent boxes, and tap 'Submit'."
                 }
-                return Pair(ans, "COMPETITION")
+                return MayaReply(ans, "COMPETITION", OFFICIAL_YOUTUBE_SHORTS_URL, "▶ Watch Challenge Guide on YouTube")
             }
             if (q.contains("vote") || q.contains("voting") || q.contains("when does it close")) {
                 val ans = when (lang) {
@@ -73,86 +94,143 @@ object MayaKnowledgeEngine {
                     "hinglish" -> "Voting period ke dauran eligible users approved submissions par vote kar sakte hain. Self-voting active competition rules par depend karti hai."
                     else -> "During the voting period, eligible users can vote for approved competition submissions. BuyWise allows only valid votes according to competition rules."
                 }
-                return Pair(ans, "COMPETITION")
+                return MayaReply(ans, "COMPETITION")
             }
         }
 
-        // 2. Direct Competition Queries
+        // 2. Direct Competition / Challenge Queries (with Official YouTube Video Guide)
         if (q.contains("take part") || q.contains("participate") || q.contains("how to enter") ||
-            q.contains("join kaise") || (q.contains("competition") && !q.contains("winner") && !q.contains("prize") && !q.contains("vote"))
+            q.contains("join kaise") || q.contains("challenge") || q.contains("contest") ||
+            q.contains("youtube") || q.contains("video") ||
+            (q.contains("competition") && !q.contains("winner") && !q.contains("prize") && !q.contains("vote"))
         ) {
             val ans = when (lang) {
-                "hi" -> "आप BuyWise के Weekly BuyWise Fashion Challenge में भाग लेने के लिए ऐप में दिए गए सक्रिय प्रतियोगिता को खोलें, उपलब्ध featured product का Try-On करें और submission period के दौरान अपना Try-On result जमा करें।"
-                "hinglish" -> "BuyWise ke Weekly Fashion Challenge mein participate karne ke liye active challenge open karein, featured product ka Try-On karein aur submission period ke andar apna Try-On result submit karein."
-                else -> "You can participate in the Weekly BuyWise Fashion Challenge by opening the featured challenge in BuyWise, using the eligible featured product with Try-On, creating your Try-On result, and submitting it during the active submission period."
+                "hi" -> "🏆 BuyWise Fashion Challenge में भाग लेने की पूरी प्रक्रिया:\n" +
+                    "1. नीचे नेविगेशन बार से 'Challenge (★)' टैब खोलें (या होम स्क्रीन पर 'Enter Now' दबाएं)।\n" +
+                    "2. सक्रिय प्रतियोगिता का फ़ीचर्ड आउटफ़िट और 'Rules to Participate' पढ़ें (आयु 18+ होनी चाहिए)।\n" +
+                    "3. 'Submit Your Look' दबाएं, अपना नाम लिखें, अपनी वास्तविक फ़ोटो अपलोड करें, और चाहें तो अपना YouTube Shorts/Reel लिंक जोड़ें।\n" +
+                    "4. नियम और सहमति बॉक्स टिक करके 'Submit' करें।\n" +
+                    "5. स्वीकृत होने के बाद वोटिंग शुरू होती है — सबसे अधिक वोट और एंगेजमेंट वाले प्रतिभागी जीतते हैं!\n\n" +
+                    "नीचे दिए गए बटन से हमारा आधिकारिक YouTube गाइड वीडियो देखें:"
+                "hinglish" -> "🏆 BuyWise Fashion Challenge mein participate karne ka step-by-step tareeka:\n" +
+                    "1. Bottom bar se 'Challenge (★)' tab open karein (ya Home screen par 'Enter Now' tap karein).\n" +
+                    "2. Active featured outfit aur 'Rules to Participate' check karein (18+ age zaroori hai).\n" +
+                    "3. 'Submit Your Look' tap karein, apna naam likhein, apni real dressed photo upload karein, aur optional apna YouTube Shorts/Reel link add karein.\n" +
+                    "4. Consent checkboxes tick karke 'Submit' tap karein.\n" +
+                    "5. Approval ke baad voting open hoti hai — sabse zyada votes aur engagement wale winners bante hain!\n\n" +
+                    "Neeche diye button se hamara official YouTube video guide dekhein:"
+                else -> "🏆 How to Participate in the BuyWise Fashion Challenge (Step-by-Step):\n" +
+                    "1. Open the 'Challenge (★)' tab from the bottom bar (or tap '🏆 Enter Now' on Home).\n" +
+                    "2. Review the active featured outfit and 'Rules to Participate' (must be 18+).\n" +
+                    "3. Tap 'Submit Your Look', enter your name, upload your real dressed/outfit photo, and optionally attach your YouTube Shorts/Reel link.\n" +
+                    "4. Check the consent boxes and tap 'Submit'.\n" +
+                    "5. Once approved, community voting opens — winners are selected by verified votes, engagement, and purchases.\n\n" +
+                    "Watch our official YouTube Shorts guide below for a quick visual walkthrough:"
             }
-            return Pair(ans, "COMPETITION")
+            val ytLabel = when (lang) {
+                "hi" -> "▶ YouTube पर Challenge गाइड वीडियो देखें"
+                "hinglish" -> "▶ YouTube par Challenge Guide Video Dekhein"
+                else -> "▶ Watch Challenge Guide on YouTube"
+            }
+            return MayaReply(ans, "COMPETITION", OFFICIAL_YOUTUBE_SHORTS_URL, ytLabel)
         }
 
         if (q.contains("winner") || q.contains("who won") || q.contains("winner kaise")) {
             val ans = when (lang) {
-                "hi" -> "वोटिंग समाप्त होने के बाद, वैध वोटों की पुष्टि की जाती है और विजेता का निर्धारण उस प्रतियोगिता के आधिकारिक नियमों के अनुसार किया जाता है।"
-                "hinglish" -> "Voting close hone ke baad valid votes verify hote hain. Winner official rules ke according decide hota hai."
-                else -> "After voting closes, valid votes are verified by anti-fraud checks. The winner is determined according to the official rules of that competition."
+                "hi" -> "वोटिंग समाप्त होने के बाद, वैध वोटों की पुष्टि की जाती है और विजेता का निर्धारण उस प्रतियोगिता के आधिकारिक नियमों (वोट, सोशल मीडिया एंगेजमेंट और सत्यापित खरीदारी) के अनुसार किया जाता है।"
+                "hinglish" -> "Voting close hone ke baad valid votes verify hote hain. Winner official rules (in-app votes, social engagement aur verified purchases) ke according decide hota hai."
+                else -> "After voting closes, valid votes are verified by anti-fraud checks. Winners are determined by combined engagement—including in-app votes, social interactions, and verified purchases—and announced on BuyWise AI and YouTube."
             }
-            return Pair(ans, "COMPETITION")
+            return MayaReply(ans, "COMPETITION", OFFICIAL_YOUTUBE_CHANNEL_URL, "▶ View Official BuyWise YouTube Channel")
         }
 
         if (q.contains("prize") || q.contains("reward") || q.contains("prize kitna")) {
             val ans = when (lang) {
-                "hi" -> "पुरस्कार की जानकारी सक्रिय प्रतियोगिता के आधिकारिक प्रकाशित नियमों पर निर्भर करती है।"
-                "hinglish" -> "Prize details active competition ke official published terms par depend karte hain."
-                else -> "Prize information depends on the officially published terms of the active competition. Maya reports current verified prize terms."
+                "hi" -> "पुरस्कार की जानकारी सक्रिय प्रतियोगिता के आधिकारिक प्रकाशित नियमों पर निर्भर करती है। Challenge टैब में वर्तमान इनाम देखें।"
+                "hinglish" -> "Prize details active competition ke official published terms par depend karte hain. Challenge tab mein current prize check karein."
+                else -> "Prize information depends on the officially published terms of the active competition. Open the Challenge tab to view the current active prize pool."
             }
-            return Pair(ans, "COMPETITION")
+            return MayaReply(ans, "COMPETITION")
         }
 
         if (q.contains("vote") || q.contains("voting")) {
             val ans = when (lang) {
-                "hi" -> "वोटिंग अवधि के दौरान, पात्र उपयोगकर्ता स्वीकृत सबमिशन के लिए वोट कर सकते हैं।"
-                "hinglish" -> "Voting period ke dauran, eligible users approved submissions ke liye vote kar sakte hain."
-                else -> "During the voting period, eligible users can vote for approved competition submissions according to the competition rules."
+                "hi" -> "वोटिंग अवधि के दौरान, पात्र उपयोगकर्ता Challenge टैब में स्वीकृत सबमिशन के लिए वोट कर सकते हैं।"
+                "hinglish" -> "Voting period ke dauran, eligible users Challenge tab mein approved submissions ke liye vote kar sakte hain."
+                else -> "During the voting period, eligible users can open the Challenge tab and vote for approved competition submissions according to the rules."
             }
-            return Pair(ans, "COMPETITION")
+            return MayaReply(ans, "COMPETITION")
         }
 
-        // 3. SmartCompare & Product Ads
-        if (q.contains("smartcompare") || q.contains("compare") || q.contains("stores") || q.contains("lowest price")) {
+        // 3. SmartCompare Procedure & Product Comparison
+        if (q.contains("smartcompare") || q.contains("compare") || q.contains("procedure") ||
+            q.contains("how to use") || q.contains("stores") || q.contains("lowest price") ||
+            q.contains("photo search") || q.contains("search by photo") || q.contains("camera")
+        ) {
             val ans = when (lang) {
-                "hi" -> "SmartCompare BuyWise AI का उत्पाद तुलना अनुभव है। यह 14+ विक्रेता स्रोतों की तुलना करता है।"
-                "hinglish" -> "SmartCompare BuyWise AI ka product comparison engine hai. Yeh availability ke according 14+ stores compare karta hai."
-                else -> "SmartCompare is BuyWise AI's product comparison experience. It displays 14+ retailer sources depending on live availability."
+                "hi" -> "🔍 BuyWise SmartCompare से उत्पाद तुलना करने की पूरी प्रक्रिया:\n" +
+                    "1. होम स्क्रीन या 'Compare (🔍)' टैब खोलें।\n" +
+                    "2. आप 4 तरीकों से खोज सकते हैं:\n" +
+                    "   • प्रोडक्ट का नाम लिखें (जैसे 'Nike Shoes', 'Vivo T4 5G', 'Lipsticks')\n" +
+                    "   • कोई भी Amazon/Flipkart लिंक पेस्ट करें\n" +
+                    "   • 🎙️ माइक आइकन दबाकर बोलकर खोजें\n" +
+                    "   • 📷 कैमरा/फ़ोटो आइकन दबाकर फ़ोटो से खोजें\n" +
+                    "3. 'COMPARE' दबाएं — BuyWise AI 14+ लाइव स्टोर (Amazon India, Flipkart, Myntra, AJIO, Nykaa, Meesho, Croma, Reliance Digital और BuyWise Verified Store) की कीमतें एक साथ दिखाता है।\n" +
+                    "4. '👑 LOWEST' (सबसे कम कीमत) और '💎 BRANDED' (शीर्ष ब्रांड गुणवत्ता) कार्ड देखें, और सीधे स्टोर पर जाने के लिए 'VIEW DEAL →' दबाएं।"
+                "hinglish" -> "🔍 BuyWise SmartCompare par products compare karne ka step-by-step procedure:\n" +
+                    "1. Home screen ya 'Compare (🔍)' tab open karein.\n" +
+                    "2. Aap 4 tareekon se search kar sakte hain:\n" +
+                    "   • Product ka naam type karein (jaise 'Nike Shoes', 'Vivo T4 5G', 'Lipsticks')\n" +
+                    "   • Koi bhi product URL paste karein\n" +
+                    "   • 🎙️ Mic icon tap karke Voice Search karein\n" +
+                    "   • 📷 Camera icon tap karke Photo Search karein\n" +
+                    "3. 'COMPARE' tap karein — BuyWise AI 14+ stores (Amazon India, Flipkart, Myntra, AJIO, Nykaa, Meesho, Croma, Reliance Digital aur BuyWise Store) ki real-time prices compare karta hai.\n" +
+                    "4. '👑 LOWEST' (sabse kam price) aur '💎 BRANDED' cards check karein, aur direct product open karne ke liye 'VIEW DEAL →' tap karein."
+                else -> "🔍 Step-by-Step Procedure to Compare Products on BuyWise AI:\n" +
+                    "1. Open the 'Home' or 'Compare (🔍)' tab.\n" +
+                    "2. Search using any of 4 methods:\n" +
+                    "   • Type a product name (e.g. 'Nike Shoes', 'Vivo T4 5G', 'Lipsticks')\n" +
+                    "   • Paste a product link/URL\n" +
+                    "   • Tap 🎙️ Mic for Voice Search\n" +
+                    "   • Tap 📷 Camera to Search by Photo\n" +
+                    "3. Tap 'COMPARE' — SmartCompare aggregates live prices across 14+ stores (Amazon India, Flipkart, Myntra, AJIO, Nykaa, Meesho, Croma, Reliance Digital & BuyWise Store).\n" +
+                    "4. Review '👑 LOWEST' (lowest price found), '💎 BRANDED' (top assured quality), and 'Same Product' tabs, then tap 'VIEW DEAL →' to open the exact item directly on the store."
             }
-            return Pair(ans, "SMARTCOMPARE")
+            val ytLabel = when (lang) {
+                "hi" -> "▶ YouTube पर BuyWise AI डेमो वीडियो देखें"
+                "hinglish" -> "▶ YouTube par BuyWise AI Demo Video Dekhein"
+                else -> "▶ Watch BuyWise AI Demo on YouTube"
+            }
+            return MayaReply(ans, "SMARTCOMPARE", OFFICIAL_YOUTUBE_SHORTS_URL, ytLabel)
         }
 
-        // 4. Virtual Try-On (VTO)
-        if (q.contains("saree") || q.contains("jewellery") || q.contains("gown")) {
+        // 4. Alerts & Price Drop Trackers
+        if (q.contains("alert") || q.contains("notification") || q.contains("price drop") || q.contains("tracker")) {
             val ans = when (lang) {
-                "hi" -> "साड़ी Try-On वर्तमान में उपलब्ध BuyWise क्षमता के भीतर समर्थित है और बीटा ड्रेप पूर्वावलोकन प्रदान कर सकती है।"
-                "hinglish" -> "Saree Try-On current BuyWise capability level ke andar supported hai aur Beta Drape Preview provide karta hai."
-                else -> "Saree Try-On is supported within the currently available BuyWise capability level and may provide a Beta Drape Preview."
+                "hi" -> "🔔 अलर्ट और प्राइस ट्रैकर का उपयोग कैसे करें:\n" +
+                    "1. ऊपर दाईं ओर घंटी (🔔) आइकन दबाकर 'Alerts & Notifications' खोलें।\n" +
+                    "2. 'Challenge & Votes' टैब में आपको लाइव वोट और स्वीकृति अपडेट मिलते हैं।\n" +
+                    "3. 'Price Trackers' टैब में '+ New Tracker' दबाकर किसी भी उत्पाद पर लक्ष्य मूल्य सेट करें — कीमत गिरते ही आपको तुरंत अलर्ट मिलेगा!"
+                "hinglish" -> "🔔 Alerts & Price Trackers kaise use karein:\n" +
+                    "1. Top-right par Bell (🔔) icon tap karke 'Alerts & Notifications' open karein.\n" +
+                    "2. 'Challenge & Votes' tab mein aapko real-time vote aur approval updates milte hain.\n" +
+                    "3. 'Price Trackers' tab mein '+ New Tracker' tap karke target price set karein — price drop hote hi instant alert milega!"
+                else -> "🔔 How to Use Alerts & Price Trackers:\n" +
+                    "1. Tap the Bell (🔔) icon in the top-right header to open 'Alerts & Notifications'.\n" +
+                    "2. Under 'Challenge & Votes', view real-time community votes and approval updates.\n" +
+                    "3. Under 'Price Trackers', tap '+ New Tracker' to monitor any product across 14 stores and get notified immediately when the price drops."
             }
-            return Pair(ans, "VTO")
-        }
-
-        if (q.contains("try-on") || q.contains("try on") || q.contains("trial room") || q.contains("vto")) {
-            val ans = when (lang) {
-                "hi" -> "BuyWise AI Try-On आपको अपनी अपलोड की गई तस्वीर पर पात्र उत्पादों का पूर्वावलोकन करने देता है।"
-                "hinglish" -> "BuyWise AI Try-On aapko apni uploaded photo par garments preview karne deta hai."
-                else -> "BuyWise AI Try-On lets you preview eligible clothing and jewellery on your uploaded photo using the supported virtual try-on experience."
-            }
-            return Pair(ans, "VTO")
+            return MayaReply(ans, "ALERTS")
         }
 
         // 5. Orders, Buying, Payments & Cancellations
         if (q.contains("how to buy") || q.contains("buy kaise") || q.contains("shopping kaise") || q.contains("kharide")) {
             val ans = when (lang) {
-                "hi" -> "कोई उत्पाद खरीदने के लिए, SmartCompare में उत्पाद खोजें और 'View Now' या 'View Deal' दबाएं। यह आपको सर्वोत्तम कूपन बचत के साथ सत्यापित स्टोर (Amazon, Flipkart आदि) पर ले जाता है।"
-                "hinglish" -> "Product khareedne ke liye SmartCompare mein 'View Now' ya 'View Deal' tap karein. Yeh aapko best verified store (Amazon, Flipkart, Myntra) par direct deal aur active coupons ke saath le jata hai."
-                else -> "To view or buy an item, search or compare in SmartCompare. Tap 'View Now' or 'View Deal' to open and purchase directly from verified stores (Amazon, Flipkart, Myntra, etc.) with automatic coupon savings."
+                "hi" -> "कोई उत्पाद खरीदने के लिए, SmartCompare में उत्पाद खोजें और 'VIEW DEAL →' दबाएं। यह आपको सीधे स्टोर (Amazon, Flipkart, Myntra आदि) या BuyWise Partner Checkout पर ले जाता है।"
+                "hinglish" -> "Product khareedne ke liye SmartCompare mein 'VIEW DEAL →' tap karein. Yeh aapko direct store (Amazon, Flipkart, Myntra) ya BuyWise Partner Checkout par le jata hai."
+                else -> "To buy an item, search or compare in SmartCompare and tap 'VIEW DEAL →' to open the product directly on the store (Amazon, Flipkart, Myntra, etc.) or checkout directly for BuyWise Verified Partner products."
             }
-            return Pair(ans, "BUYING")
+            return MayaReply(ans, "BUYING")
         }
 
         if (q.contains("payment") || q.contains("upi") || q.contains("cod") || q.contains("cash on delivery") || q.contains("card")) {
@@ -161,7 +239,7 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "BuyWise par sabhi major Indian payment options supported hain: UPI (Google Pay, PhonePe, Paytm), Cards (Visa, RuPay, Mastercard), NetBanking, aur eligible orders par Cash on Delivery (COD)."
                 else -> "BuyWise supports all major Indian payment methods through secure 256-bit encrypted checkout: UPI (Google Pay, PhonePe, Paytm), Cards (Visa, RuPay, Mastercard), NetBanking, and Cash on Delivery (COD) for eligible items."
             }
-            return Pair(ans, "PAYMENT")
+            return MayaReply(ans, "PAYMENT")
         }
 
         if (q.contains("cancel") || q.contains("cancel order")) {
@@ -170,7 +248,7 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "Aap dispatch se pehle Profile > Orders section se directly apna order cancel kar sakte hain. Cancel hone par automatic instant refund initiate ho jata hai."
                 else -> "You can cancel your order directly from Profile > Orders before it has been dispatched. Once cancelled, an instant refund is automatically initiated to your original payment method."
             }
-            return Pair(ans, "ORDERS")
+            return MayaReply(ans, "ORDERS")
         }
 
         if (q.contains("refund") || q.contains("paisa wapas") || q.contains("refund kab")) {
@@ -179,7 +257,7 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "Cancelled orders ya approved returns ka refund immediately process hota hai: UPI se 2-24 hours mein aur Card/NetBanking se 3-5 business days mein account mein credit ho jata hai."
                 else -> "Refunds for cancelled orders or approved returns are processed immediately: UPI refunds reflect within 2 to 24 hours, while NetBanking and Card refunds typically take 3 to 5 business days."
             }
-            return Pair(ans, "ORDERS")
+            return MayaReply(ans, "ORDERS")
         }
 
         if (q.contains("return")) {
@@ -188,7 +266,7 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "Return flow: REQUESTED → APPROVED → RECEIVED → INSPECTED → RESTOCKED. Order details page se return request karein."
                 else -> "Return lifecycle follows: REQUESTED → APPROVED → RECEIVED → INSPECTED → RESTOCKED. Request returns directly from your order details page."
             }
-            return Pair(ans, "ORDERS")
+            return MayaReply(ans, "ORDERS")
         }
 
         if (q.contains("order") || q.contains("track") || q.contains("shipping") || q.contains("kahan hai mera order")) {
@@ -197,7 +275,7 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "Live tracking dekhne ke liye apni BuyWise Profile khol kar Orders section mein jayein."
                 else -> "Open your BuyWise Profile and navigate to the Orders section to view live tracking status."
             }
-            return Pair(ans, "ORDERS")
+            return MayaReply(ans, "ORDERS")
         }
 
         // 5B. Age & Consent for Challenges
@@ -207,7 +285,7 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "Weekly Fashion Challenge mein participate karne aur styled look submit karne ke liye age 18 saal ya usse zyada honi zaroori hai. Submission se pehle 18+ confirm karna padta hai."
                 else -> "Participants must be 18 years of age or older to enter the Weekly BuyWise Fashion Challenge and submit styled looks. You must confirm you are 18+ before submitting."
             }
-            return Pair(ans, "COMPETITION")
+            return MayaReply(ans, "COMPETITION")
         }
 
         if (q.contains("consent") || q.contains("photo public") || q.contains("rules")) {
@@ -216,47 +294,48 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "Challenge submit karte time aap consents dete hain: 1) Community voting mein look show karna, aur 2) Winner banne par BuyWise Home banner par feature hona. Aapki original camera photo hamesha 100% private rehti hai."
                 else -> "When submitting to a competition, you provide consent to: 1) Allow your styled look in community voting, and 2) Feature your styled look on the BuyWise Home banner if declared winner. Your raw camera photos remain 100% private."
             }
-            return Pair(ans, "COMPETITION")
+            return MayaReply(ans, "COMPETITION", OFFICIAL_YOUTUBE_SHORTS_URL, "▶ Watch Challenge Guide on YouTube")
         }
 
-        // 5C. VTO Identity & Pose Preservation
-        if (q.contains("wear on my photo") || q.contains("face badal") || q.contains("pose") || q.contains("skin tone")) {
-            val ans = when (lang) {
-                "hi" -> "बिल्कुल नहीं! 'Wear On My Photo' उन्नत AI डिफ्यूजन का उपयोग करता है जो आपके असली चेहरे, त्वचा के रंग, चश्मे, दुपट्टे और पोज़ को 100% सुरक्षित रखता है और केवल चुनी हुई पोशाक को आपके शरीर पर फिट करता है।"
-                "hinglish" -> "Bilkul nahi! 'Wear On My Photo' AI diffusion technology use karta hai jo aapka real face, skin tone, glasses, dupatta aur pose 100% authentic rakhta hai aur sirf dress aap par fit karta hai."
-                else -> "No! 'Wear On My Photo' uses advanced AI diffusion warping designed to 100% preserve your authentic face, skin tone, glasses, dupatta/headwear, and standing posture, fitting only the selected garment onto your own body."
-            }
-            return Pair(ans, "VTO")
-        }
-
-        // 6. Prime Entitlement (Authoritative Factual Features & Pricing)
+        // 6. Prime Entitlement
         if (q.contains("prime") || q.contains("membership") || q.contains("vip")) {
             val ans = when (lang) {
-                "hi" -> "BuyWise Prime प्लान में मासिक (₹199/माह) और वार्षिक (₹1,499/वर्ष) शामिल हैं। अधिकृत लाभ: AI Virtual Try-On कोटा (10-100 Try-Ons/माह GPU गवर्नर नियमों के तहत), इंस्टेंट प्राइस ड्रॉप अलर्ट, एक्सक्लूसिव पार्टनर छूट, प्रायोरिटी AI प्रोसेसिंग, और अर्ली डील एक्सेस।"
-                "hinglish" -> "BuyWise Prime plans mein Monthly (₹199/month) aur Annual (₹1,499/year) hain. Authoritative benefits: AI Virtual Try-On quota (10-100 Try-Ons/month subject to GPU governor rules), Instant Price Drop Alerts, Exclusive Partner Discounts, Priority AI Processing, aur Early Deal Access."
-                else -> "BuyWise Prime plans include Monthly (₹199/month) and Annual (₹1,499/year). Authoritative features include: Generous AI Virtual Try-On allocations (10-100 Try-Ons/month subject to GPU governor rules), Instant Price Drop Alerts, Exclusive Partner Discounts, Priority AI Processing, and Early Deal Access."
+                "hi" -> "BuyWise Prime प्लान में मासिक (₹199/माह) और वार्षिक (₹1,499/वर्ष) शामिल हैं। लाभ: इंस्टेंट प्राइस ड्रॉप अलर्ट, एक्सक्लूसिव पार्टनर छूट, प्रायोरिटी AI सहायता और अर्ली डील एक्सेस।"
+                "hinglish" -> "BuyWise Prime plans mein Monthly (₹199/month) aur Annual (₹1,499/year) hain. Benefits: Instant Price Drop Alerts, Exclusive Partner Discounts, Priority AI Assistance, aur Early Deal Access."
+                else -> "BuyWise Prime plans include Monthly (₹199/month) and Annual (₹1,499/year). Features include Instant Price Drop Alerts, Exclusive Partner Discounts, Priority AI Assistance, and Early Deal Access."
             }
-            return Pair(ans, "PRIME")
+            return MayaReply(ans, "PRIME")
         }
 
-        // 0. General Identity Query
-        if (q.contains("what is buywise") || q.contains("buywise kya hai") || q == "buywise" || q == "what is buywise ai") {
+        // 0. General Identity & Greeting / Help Query
+        if (q.contains("what is buywise") || q.contains("buywise kya hai") || q == "buywise" || q == "what is buywise ai" ||
+            q == "hi" || q == "hello" || q == "hey" || q.contains("help") || q.contains("what can you do")
+        ) {
             val ans = when (lang) {
-                "hi" -> "BuyWise AI आपका बुद्धिमान शॉपिंग सहायक है जो 14+ स्टोर की कीमतों की तुलना करता है, एआई वर्चुअल ट्रायल रूम प्रदान करता है, और फैशन चुनौतियां चलाता है।"
-                "hinglish" -> "BuyWise AI aapka smart shopping assistant hai jo 14+ stores compare karke best prices dhoondhta hai, AI Virtual Trial Room fitting deta hai, aur weekly fashion challenges run karta hai."
-                else -> "BuyWise AI is your intelligent shopping assistant that aggregates 14+ stores to find the best prices, offers AI Virtual Trial Room fitting, and runs weekly fashion challenges."
+                "hi" -> "नमस्ते! मैं माया (Maya AI) हूँ — BuyWise AI की आपकी स्मार्ट शॉपिंग सहायक। आप मुझसे पूछ सकते हैं:\n" +
+                    "• उत्पादों की तुलना कैसे करें (SmartCompare प्रक्रिया)\n" +
+                    "• Fashion Challenge में भाग कैसे लें (+ YouTube वीडियो गाइड)\n" +
+                    "• प्राइस ड्रॉप अलर्ट, ऑर्डर ट्रैकिंग, रिफंड और BuyWise Prime के बारे में!"
+                "hinglish" -> "Hi! Main Maya AI hoon — BuyWise AI ki smart shopping assistant. Aap mujhse pooch sakte hain:\n" +
+                    "• Products compare karne ka procedure (SmartCompare)\n" +
+                    "• Fashion Challenge mein participate kaise karein (+ YouTube video guide)\n" +
+                    "• Price Drop Alerts, Orders, Refunds aur BuyWise Prime!"
+                else -> "Hi! I'm Maya, your BuyWise AI Assistant. Ask me about:\n" +
+                    "• Step-by-step procedure to compare products (Text, Voice, Photo, or URL)\n" +
+                    "• How to participate in the Fashion Challenge (with our YouTube video guide)\n" +
+                    "• Price Drop Alerts, Orders, Refunds, Payments, and BuyWise Prime!"
             }
-            return Pair(ans, "GENERAL")
+            return MayaReply(ans, "GENERAL", OFFICIAL_YOUTUBE_SHORTS_URL, "▶ Watch BuyWise AI Shorts on YouTube")
         }
 
-        // 7. Security & Safety & VTO Privacy
+        // 7. Security & Privacy
         if (q.contains("private") || q.contains("privacy") || q.contains("photo private")) {
             val ans = when (lang) {
-                "hi" -> "हाँ! आपकी वर्चुअल ट्रायल-ऑन तस्वीरें DPDP 2025 के अनुपालन में स्थानीय डिवाइस एन्क्रिप्शन के तहत 100% निजी रूप से संग्रहीत की जाती हैं।"
-                "hinglish" -> "Haan! Aapki Virtual Try-On selfie photos DPDP 2025 compliance ke under local device encryption ke saath 100% private rehti hain."
-                else -> "Yes! Your Virtual Try-On selfie photos are stored privately under local device encryption in compliance with India DPDP 2025 rules."
+                "hi" -> "हाँ! आपकी खोज और निजी डेटा DPDP 2025 के अनुपालन में सुरक्षित रूप से संग्रहीत किए जाते हैं।"
+                "hinglish" -> "Haan! Aapki search photos aur personal data DPDP 2025 compliance ke under 100% private aur encrypted rehte hain."
+                else -> "Yes! Your search photos and personal data remain private and encrypted in compliance with India DPDP 2025 rules."
             }
-            return Pair(ans, "PRIVACY")
+            return MayaReply(ans, "PRIVACY")
         }
 
         if (q.contains("microphone") || q.contains("mic search") || q.contains("voice search")) {
@@ -265,7 +344,7 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "Search bar ya Maya mein microphone icon (🎙️) tap karein. Aap English, Hindi ya Hinglish mein bol sakte hain aur instant results milenge."
                 else -> "Tap the microphone icon (🎙️) in Search or Maya. You can speak your query in English, Hindi, or Hinglish for instant voice comparison."
             }
-            return Pair(ans, "VOICE")
+            return MayaReply(ans, "VOICE")
         }
 
         if (q.contains("secure") || q.contains("safety") || q.contains("safe hai kya")) {
@@ -274,15 +353,15 @@ object MayaKnowledgeEngine {
                 "hinglish" -> "BuyWise HTTPS encryption, authentication aur secure payment processing use karta hai."
                 else -> "BuyWise implements factual security controls such as HTTPS encryption, OAuth authentication, rate limiting, and secure payment processing."
             }
-            return Pair(ans, "SECURITY")
+            return MayaReply(ans, "SECURITY")
         }
 
-        // 8. Safe Unconfirmed Fallback
+        // 8. Helpful Fallback
         val fallback = when (lang) {
-            "hi" -> "क्षमा करें, मेरे पास अभी इस बारे में पुष्टि की गई जानकारी नहीं है। कृपया संबंधित BuyWise अनुभाग देखें या BuyWise सहायता से संपर्क करें।"
-            "hinglish" -> "Sorry, mere paas abhi is baare mein confirmed information nahi hai. Kripya relevant BuyWise section check karein ya BuyWise support se contact karein."
-            else -> "Sorry, I don't have confirmed information about that yet. Please check the relevant BuyWise section or contact BuyWise support."
+            "hi" -> "मैं आपकी BuyWise AI में मदद करने के लिए तैयार हूँ! आप मुझसे 'उत्पाद तुलना कैसे करें', 'चैलेंज में भाग कैसे लें', 'ऑर्डर/रिफंड', या 'प्राइस अलर्ट' के बारे में पूछ सकते हैं।"
+            "hinglish" -> "Main aapki BuyWise AI mein help karne ke liye ready hoon! Aap mujhse 'compare procedure', 'challenge mein participate kaise karein', 'orders/refund', ya 'price alerts' ke baare mein pooch sakte hain."
+            else -> "I'm here to help with BuyWise AI! Try asking me:\n• 'Procedure to compare products'\n• 'How to participate in Challenge'\n• 'Price drop alerts' or 'Orders & Refunds'"
         }
-        return Pair(fallback, null)
+        return MayaReply(fallback, null)
     }
 }
