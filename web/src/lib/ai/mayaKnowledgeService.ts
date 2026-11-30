@@ -89,19 +89,19 @@ export class MayaKnowledgeService {
     const q = query.toLowerCase().trim();
 
     // Check if context has expired (5 minutes threshold)
-    const isContextValid = context && 
-      context.lastUpdatedTimestamp && 
+    const isContextValid = context &&
+      context.lastUpdatedTimestamp &&
       (Date.now() - context.lastUpdatedTimestamp < 5 * 60 * 1000);
 
     // Check for explicit topic switching keywords
-    const isExplicitTopicSwitch = 
-      q.includes('compare') || 
-      q.includes('smartcompare') || 
-      q.includes('order') || 
-      q.includes('vto') || 
-      q.includes('try on') || 
-      q.includes('prime') || 
-      q.includes('coupon') || 
+    const isExplicitTopicSwitch =
+      q.includes('compare') ||
+      q.includes('smartcompare') ||
+      q.includes('order') ||
+      q.includes('vto') ||
+      q.includes('try on') ||
+      q.includes('prime') ||
+      q.includes('coupon') ||
       q.includes('alert');
 
     // 1. Contextual Follow-Up Check (only if context valid and no topic switch)
@@ -234,8 +234,8 @@ export class MayaKnowledgeService {
       const includeYoutube = intent === 'COMPETITION_ENTRY' || intent === 'COMPETITION_GENERAL' || intent === 'SMARTCOMPARE';
       const youtubeLabel = includeYoutube
         ? (intent === 'COMPETITION_ENTRY' || intent === 'COMPETITION_GENERAL'
-            ? (lang === 'hi' ? '▶ YouTube पर Challenge गाइड वीडियो देखें' : lang === 'hinglish' ? '▶ YouTube par Challenge Guide Video Dekhein' : '▶ Watch Challenge Guide on YouTube')
-            : (lang === 'hi' ? '▶ YouTube पर BuyWise AI डेमो वीडियो देखें' : lang === 'hinglish' ? '▶ YouTube par BuyWise AI Demo Video Dekhein' : '▶ Watch BuyWise AI Demo on YouTube'))
+          ? (lang === 'hi' ? '▶ YouTube पर Challenge गाइड वीडियो देखें' : lang === 'hinglish' ? '▶ YouTube par Challenge Guide Video Dekhein' : '▶ Watch Challenge Guide on YouTube')
+          : (lang === 'hi' ? '▶ YouTube पर BuyWise AI डेमो वीडियो देखें' : lang === 'hinglish' ? '▶ YouTube par BuyWise AI Demo Video Dekhein' : '▶ Watch BuyWise AI Demo on YouTube'))
         : undefined;
 
       return {

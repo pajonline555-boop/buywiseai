@@ -41,6 +41,9 @@ export default function ProductIntelligenceClientContainer({
   const [product, setProduct] = useState<BestsellerProduct | undefined>(initialProduct);
   const [loading, setLoading] = useState<boolean>(!initialProduct);
 
+  const playStoreUrl = `https://play.google.com/store/apps/details?id=com.pajonline.buywiseai&referrer=${encodeURIComponent(`product=${slug}`)}`;
+  const appIntentUrl = `intent://product/${encodeURIComponent(slug)}#Intent;scheme=buywise;package=com.pajonline.buywiseai;S.browser_fallback_url=${encodeURIComponent(playStoreUrl)};end`;
+
   useEffect(() => {
     if (!initialProduct && slug) {
       getPartnerProductBySlug(slug).then((partnerProd) => {
@@ -51,6 +54,18 @@ export default function ProductIntelligenceClientContainer({
       });
     }
   }, [initialProduct, slug]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isInAppWebView = /wv|BuyWiseApp/i.test(ua) || window.location.search.includes('noRedirect=1');
+    const guardKey = `bw_app_redirect_${slug}`;
+    if (isAndroid && !isInAppWebView && !sessionStorage.getItem(guardKey)) {
+      sessionStorage.setItem(guardKey, '1');
+      window.location.href = appIntentUrl;
+    }
+  }, [slug, appIntentUrl]);
 
   if (loading) {
     return (
@@ -103,24 +118,43 @@ export default function ProductIntelligenceClientContainer({
             <span style={{ fontSize: '20px' }}>📲</span>
             <div>
               <div style={{ fontSize: '13px', fontWeight: 800, color: '#ffffff' }}>Have the BuyWise AI App?</div>
-              <div style={{ fontSize: '11px', color: 'rgba(255, 255, 255, 0.6)' }}>Open for instant price comparisons, 3D try-on & price drop alerts</div>
+              <div style={{ fontSize: '11px', color: 'rgba(255, 255, 255, 0.6)' }}>Open directly on this product or download on Google Play</div>
             </div>
           </div>
-          <a
-            href={`intent://product/${slug}#Intent;scheme=buywise;package=com.pajonline.buywiseai;S.browser_fallback_url=${encodeURIComponent(`https://buywiseai.pajonline.co.in/product/${slug}`)};end`}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '12px',
-              background: 'linear-gradient(135deg, #00d4ff, #0055ff)',
-              color: '#ffffff',
-              fontSize: '12px',
-              fontWeight: 800,
-              textDecoration: 'none',
-              boxShadow: '0 4px 15px rgba(0, 212, 255, 0.3)'
-            }}
-          >
-            Open in App ➔
-          </a>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <a
+              href={appIntentUrl}
+              style={{
+                padding: '8px 16px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #00d4ff, #0055ff)',
+                color: '#ffffff',
+                fontSize: '12px',
+                fontWeight: 800,
+                textDecoration: 'none',
+                boxShadow: '0 4px 15px rgba(0, 212, 255, 0.3)'
+              }}
+            >
+              Open in App ➔
+            </a>
+            <a
+              href={playStoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                padding: '8px 14px',
+                borderRadius: '12px',
+                background: 'rgba(0, 255, 136, 0.15)',
+                border: '1px solid rgba(0, 255, 136, 0.4)',
+                color: '#00ff88',
+                fontSize: '12px',
+                fontWeight: 800,
+                textDecoration: 'none',
+              }}
+            >
+              📲 Play Store
+            </a>
+          </div>
         </div>
 
         {/* Breadcrumb Navigation */}

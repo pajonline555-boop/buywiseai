@@ -273,8 +273,8 @@ fun ProductDetailsScreen(
                 IconButton(onClick = {
                     val shareUrl = if (!offer.slug.isNullOrEmpty()) {
                         "https://buywiseai.pajonline.co.in/product/${offer.slug}"
-                    } else if (offer.url.startsWith("http")) {
-                        offer.url
+                    } else if (offer.title.isNotBlank()) {
+                        "https://buywiseai.pajonline.co.in/search?q=${android.net.Uri.encode(offer.title)}"
                     } else {
                         "https://buywiseai.pajonline.co.in/product/${offer.id}"
                     }

@@ -298,21 +298,35 @@ class MainActivity : ComponentActivity() {
                                     val slug = pathSegments[1]
                                     compareViewModel.loadProductBySlug(slug)
                                     navController.navigate("details")
+                                } else if (pathSegments.isNotEmpty() && pathSegments[0] == "search") {
+                                    val q = appLinkData.getQueryParameter("q") ?: appLinkData.getQueryParameter("query") ?: ""
+                                    if (q.isNotBlank()) {
+                                        compareViewModel.performSearch(q)
+                                        navController.navigate("search")
+                                    }
                                 }
                             } else if (scheme == "buywise") {
                                 val pathSegments = appLinkData.pathSegments
-                                val slug = if (host == "product" && pathSegments.isNotEmpty()) {
-                                    pathSegments[0]
-                                } else if (pathSegments.size >= 2 && pathSegments[0] == "product") {
-                                    pathSegments[1]
-                                } else if (host.isNotEmpty() && host != "product") {
-                                    host
+                                if (host == "search") {
+                                    val q = appLinkData.getQueryParameter("q") ?: appLinkData.getQueryParameter("query") ?: pathSegments.firstOrNull() ?: ""
+                                    if (q.isNotBlank()) {
+                                        compareViewModel.performSearch(q)
+                                        navController.navigate("search")
+                                    }
                                 } else {
-                                    appLinkData.getQueryParameter("slug") ?: ""
-                                }
-                                if (slug.isNotEmpty()) {
-                                    compareViewModel.loadProductBySlug(slug)
-                                    navController.navigate("details")
+                                    val slug = if (host == "product" && pathSegments.isNotEmpty()) {
+                                        pathSegments[0]
+                                    } else if (pathSegments.size >= 2 && pathSegments[0] == "product") {
+                                        pathSegments[1]
+                                    } else if (host.isNotEmpty() && host != "product") {
+                                        host
+                                    } else {
+                                        appLinkData.getQueryParameter("slug") ?: ""
+                                    }
+                                    if (slug.isNotEmpty()) {
+                                        compareViewModel.loadProductBySlug(slug)
+                                        navController.navigate("details")
+                                    }
                                 }
                             }
                         }
