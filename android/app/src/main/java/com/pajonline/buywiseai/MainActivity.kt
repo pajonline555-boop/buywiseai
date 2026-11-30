@@ -142,8 +142,12 @@ class MainActivity : ComponentActivity() {
                         android.util.Log.w("MainActivity", "LanguageManager init note", e)
                     }
                     try {
-                        // Check for Google Play In-App Updates safely in background
-                        com.pajonline.buywiseai.core.update.InAppUpdateManager.getInstance(context).checkForUpdate()
+                        // Ensure Firestore system_config/app_version listener is active & check Play Store In-App Updates
+                        com.pajonline.buywiseai.core.update.AppVersionManager.getInstance(context).startFirestoreSync()
+                        com.pajonline.buywiseai.core.update.InAppUpdateManager.getInstance(context).checkForUpdate(
+                            forceCheck = true,
+                            currentPolicy = com.pajonline.buywiseai.core.update.UpdatePolicy.CRITICAL
+                        )
                     } catch (e: Throwable) {
                         android.util.Log.w("MainActivity", "InAppUpdateManager note", e)
                     }
@@ -400,10 +404,27 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
 
-                            // Firebase Realtime Version Configuration & Forced Update Gate (Dreamz Properties Pattern)
+                            // Firebase Realtime Version Configuration & Google Play In-App Forced Update Gate
                             val versionManager = remember { com.pajonline.buywiseai.core.update.AppVersionManager.getInstance(context) }
+                            val playUpdateManager = remember { com.pajonline.buywiseai.core.update.InAppUpdateManager.getInstance(context) }
+                            val playUpdateState by playUpdateManager.updateState.collectAsState()
                             val versionInfo by versionManager.versionInfoState.collectAsState()
                             var dismissedOptionalUpdate by remember { mutableStateOf(false) }
+
+                            LaunchedEffect(playUpdateState) {
+                                val st = playUpdateState
+                                if (st is com.pajonline.buywiseai.core.update.UpdateState.UpdateAvailable) {
+                                    versionManager.notifyPlayStoreUpdateAvailable(st.availableVersionCode)
+                                    val act = context as? android.app.Activity
+                                    if (act != null) {
+                                        playUpdateManager.startUpdateFlow(
+                                            act,
+                                            9001,
+                                            com.pajonline.buywiseai.core.update.UpdatePolicy.CRITICAL
+                                        )
+                                    }
+                                }
+                            }
 
                             versionInfo?.let { vInfo ->
                                 if (vInfo.isMandatoryUpdate) {

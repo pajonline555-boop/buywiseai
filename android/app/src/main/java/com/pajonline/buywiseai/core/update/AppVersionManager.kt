@@ -28,7 +28,7 @@ class AppVersionManager private constructor(private val appContext: Context) {
         private const val KEY_UPDATE_MESSAGE = "update_message"
         private const val KEY_UPDATE_URL = "update_url"
 
-        const val DEFAULT_MESSAGE = "Welcome to BuyWise AI! Enjoy seamless shopping, VTO & smart price drop alerts. Please update the application to continue enjoying the latest features."
+        const val DEFAULT_MESSAGE = "A new version of BuyWise AI is available with live 14+ store price comparison, Maya AI & instant price alerts. Please update the app to continue."
         const val DEFAULT_PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.pajonline.buywiseai&hl=en-US&ah=siK1dcywSbhtZZS4Fvy3n9jvWVg&pli=1"
 
         @Volatile
@@ -236,6 +236,32 @@ class AppVersionManager private constructor(private val appContext: Context) {
             errorMessage = null
         )
         Log.i(TAG, "Synced live Version Config: min=$minVer, latest=$latestVer, force=$force, status=$status")
+    }
+
+    /**
+     * Automatically enforces mandatory update when Google Play In-App Updates reports
+     * a newer versionCode live on the Play Store, even before Firestore config is updated.
+     */
+    fun notifyPlayStoreUpdateAvailable(availableVersionCode: Int) {
+        if (availableVersionCode <= currentBuildNumber) return
+        val current = _versionInfoState.value
+        val resolvedMin = maxOf(current?.minimumSupportedVersion ?: currentBuildNumber, availableVersionCode)
+        val resolvedLatest = maxOf(current?.latestVersion ?: currentBuildNumber, availableVersionCode)
+        val resolvedMsg = current?.updateMessage?.takeIf { it.isNotBlank() } ?: DEFAULT_MESSAGE
+        val resolvedUrl = current?.updateUrl?.takeIf { it.isNotBlank() } ?: DEFAULT_PLAY_STORE_URL
+
+        _versionInfoState.value = AppVersionInfo(
+            currentBuildNumber = currentBuildNumber,
+            minimumSupportedVersion = resolvedMin,
+            latestVersion = resolvedLatest,
+            forceUpdate = true,
+            updateMessage = resolvedMsg,
+            updateUrl = resolvedUrl,
+            isRemoteConfigValid = true,
+            checkStatus = UpdateCheckStatus.MANDATORY_UPDATE_REQUIRED,
+            errorMessage = null
+        )
+        Log.i(TAG, "Play Store update detected (available=$availableVersionCode > current=$currentBuildNumber); mandatory update gate active.")
     }
 
     /**
