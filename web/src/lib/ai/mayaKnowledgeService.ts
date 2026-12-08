@@ -118,9 +118,9 @@ export class MayaKnowledgeService {
     }
 
     // 2. Direct Competition Intent Sub-Classification
-    if (q.includes('win') || q.includes('winner') || q.includes('who won') || q.includes('winner kaise')) return 'COMPETITION_WINNER';
+    if (/\bwin\b/.test(q) || q.includes('winner') || q.includes('who won') || q.includes('winner kaise')) return 'COMPETITION_WINNER';
     if (q.includes('prize') || q.includes('reward amount') || q.includes('cash prize') || q.includes('prize kitna')) return 'COMPETITION_PRIZE';
-    if (q.includes('vote') || q.includes('voting') || q.includes('can i vote') || q.includes('vote kaise')) return 'COMPETITION_VOTING';
+    if (/\bvote\b/.test(q) || q.includes('voting') || q.includes('can i vote') || q.includes('vote kaise')) return 'COMPETITION_VOTING';
     if (q.includes('submit') || q.includes('submission') || q.includes('reject') || q.includes('withdraw') || q.includes('photo submit')) return 'COMPETITION_SUBMISSION';
     if (q.includes('eligible') || q.includes('free entry') || q.includes('need to buy') || q.includes('who can participate') || q.includes('comp me entry')) return 'COMPETITION_ELIGIBILITY';
     if (q.includes('photo') && (q.includes('competition') || q.includes('public'))) return 'COMPETITION_PRIVACY';
@@ -129,15 +129,15 @@ export class MayaKnowledgeService {
     // 3. Product Search & SmartCompare
     if (q.includes('smartcompare') || q.includes('compare') || q.includes('procedure') || q.includes('14 stores') || q.includes('cheap price') || q.includes('lowest price') || q.includes('photo search')) return 'SMARTCOMPARE';
     if (q.includes('take part') || q.includes('participate') || q.includes('how to enter') || q.includes('challenge') || q.includes('youtube') || q.includes('video')) return 'COMPETITION_ENTRY';
-    if (q.includes('ad') || q.includes('advertisement') || q.includes('product page') || q.includes('/product/')) return 'PRODUCT_AD';
+    if (/\bad\b/.test(q) || /\bads\b/.test(q) || q.includes('advertisement') || q.includes('product page') || q.includes('/product/')) return 'PRODUCT_AD';
     if (q.includes('search') || q.includes('find product')) return 'PRODUCT_SEARCH';
     if (q.includes('trust score') || q.includes('value score')) return 'PRODUCT_DETAILS';
 
     // 4. Voice Search
     if (q.includes('voice') || q.includes('mic') || q.includes('speak') || q.includes('microphone')) return 'VOICE_SEARCH';
 
-    // 5. Maya Assistant
-    if (q.includes('who is maya') || q.includes('what can maya do') || q.includes('about maya')) return 'MAYA_ASSISTANT';
+    // 5. Maya Assistant & Routine Identity
+    if (q.includes('who is maya') || q.includes('what can maya do') || q.includes('about maya') || q.includes('what can you do')) return 'MAYA_ASSISTANT';
 
     // 6. Virtual Try-On (VTO)
     if (q.includes('saree') || q.includes('jewellery') || q.includes('gown')) return 'VTO_CATEGORY';
@@ -145,21 +145,67 @@ export class MayaKnowledgeService {
     if (q.includes('try on') || q.includes('try-on') || q.includes('trial room') || q.includes('vto')) return 'VTO_GENERAL';
 
     // 7. Orders, Returns & Refunds
-    if (q.includes('return') || q.includes('restock') || q.includes('item return')) return 'RETURN';
+    if (/\breturn\b/.test(q) || q.includes('restock') || q.includes('item return')) return 'RETURN';
     if (q.includes('refund') || q.includes('money back')) return 'REFUND';
-    if (q.includes('order') || q.includes('track order') || q.includes('shipping') || q.includes('kahan hai mera order')) return 'ORDER';
+    if (/\border\b/.test(q) || /\borders\b/.test(q) || q.includes('track order') || q.includes('shipping') || q.includes('kahan hai mera order')) return 'ORDER';
 
-    // 8. Coupons & Price Alerts
+    // 8. Coupons, Price Alerts & Store
     if (q.includes('coupon') || q.includes('discount code') || q.includes('verified today')) return 'COUPON';
     if (q.includes('alert') || q.includes('price drop') || q.includes('notify price')) return 'PRICE_ALERT';
+    if (q.includes('buywise store') || q.includes('gen-g') || q.includes('gen g store')) return 'BUYWISE_STORE';
 
-    // 9. Prime, Account & Security
+    // 9. Prime, Account, Support & Security
     if (q.includes('prime') || q.includes('membership') || q.includes('vip')) return 'PRIME';
     if (q.includes('google sign') || q.includes('google login')) return 'GOOGLE_SIGNIN';
     if (q.includes('account') || q.includes('login') || q.includes('signup') || q.includes('logout')) return 'ACCOUNT';
     if (q.includes('secure') || q.includes('safety') || q.includes('safe hai kya')) return 'SECURITY';
     if (q.includes('privacy') || q.includes('data policy')) return 'PRIVACY';
     if (q.includes('language') || q.includes('bhasha') || q.includes('hindi') || q.includes('hinglish')) return 'LANGUAGE';
+    if (q.includes('support') || q.includes('contact') || q.includes('customer care') || q.includes('helpline')) return 'SUPPORT';
+
+    // 10. Routine Conversational Q&A (Greetings, How are you, Name, Creator, Thanks, Bye, Ack)
+    if (
+      q.includes('how are you') || q.includes('how r u') || q.includes('how are u') ||
+      q.includes('how do you do') || q.includes('how is it going') || q.includes("how's it going") ||
+      q.includes('whats up') || q.includes("what's up") || q.includes('wassup') ||
+      q.includes('kaise ho') || q.includes('kaisi ho') || q.includes('kya haal') ||
+      q.includes('आप कैसे हैं') || q.includes('कैसी हो')
+    ) return 'ROUTINE_HOW_ARE_YOU';
+
+    if (
+      q.includes('what is your name') || q.includes("what's your name") || q.includes('whats your name') ||
+      q.includes('your name') || q.includes('who are you') || q.includes('tell me your name') ||
+      q.includes('tumhara naam') || q.includes('aapka naam') || q.includes('kaun ho tum') ||
+      q.includes('आपका नाम') || q.includes('तुम कौन हो')
+    ) return 'ROUTINE_NAME';
+
+    if (
+      q.includes('who made you') || q.includes('who created you') || q.includes('who built you') ||
+      q.includes('are you a robot') || q.includes('are you ai') || q.includes('are you an ai') ||
+      q.includes('are you human') || q.includes('are you real') || q.includes('kisne banaya')
+    ) return 'ROUTINE_CREATOR';
+
+    if (
+      q.includes('thank you') || q.includes('thanks') || q.includes('thankyou') ||
+      /\b(thx|ty|tysm)\b/.test(q) || q.includes('shukriya') || q.includes('dhanyawad') ||
+      q.includes('धन्यवाद') || q.includes('शुक्रिया')
+    ) return 'ROUTINE_THANKS';
+
+    if (
+      /\b(bye|goodbye|alvida)\b/.test(q) || q.includes('good bye') ||
+      q.includes('see you') || q.includes('see ya') || q.includes('take care')
+    ) return 'ROUTINE_GOODBYE';
+
+    if (
+      /\b(hi|hello|hey|hii|helo|namaste|namaskar|salaam|gm|gn)\b/.test(q) ||
+      q.includes('good morning') || q.includes('good afternoon') ||
+      q.includes('good evening') || q.includes('good night') ||
+      q.includes('सुप्रभात') || q.includes('नमस्ते')
+    ) return 'ROUTINE_GREETING';
+
+    if (/^(ok|okay|okey|cool|fine|got it|understood|theek hai|achha|hm+|nice|awesome)[!.]*$/.test(q)) {
+      return 'ROUTINE_ACK';
+    }
 
     return 'UNKNOWN';
   }
@@ -212,6 +258,35 @@ export class MayaKnowledgeService {
 
     if (matchedFaq) {
       let finalResponse = matchedFaq.answer[lang] || matchedFaq.answer['en'];
+
+      // Customize time-of-day greeting while preserving "How may I help you today?"
+      if (intent === 'ROUTINE_GREETING') {
+        if (q.includes('good morning') || q.includes('gm') || q.includes('सुप्रभात')) {
+          finalResponse = lang === 'hi'
+            ? "सुप्रभात! ☀️ आपका दिन शुभ हो! मैं माया हूँ, आपकी BuyWise AI शॉपिंग सहायक। आज मैं आपकी क्या मदद कर सकती हूँ?"
+            : lang === 'hinglish'
+              ? "Good morning! ☀️ Aapka din shubh ho! Main Maya hoon, aapki BuyWise AI assistant. Aaj main aapki kya madad kar sakti hoon?"
+              : "Good morning! ☀️ Wishing you a wonderful day ahead! I'm Maya, your BuyWise AI assistant. How may I help you today?";
+        } else if (q.includes('good afternoon')) {
+          finalResponse = lang === 'hi'
+            ? "नमस्कार! 😊 आशा है आपका दिन अच्छा चल रहा है! मैं माया हूँ, आपकी BuyWise AI सहायक। आज मैं आपकी क्या मदद कर सकती हूँ?"
+            : lang === 'hinglish'
+              ? "Good afternoon! 😊 Hope aapka din achha ja raha hai! Main Maya hoon, aapki BuyWise AI assistant. Aaj main aapki kya madad kar sakti hoon?"
+              : "Good afternoon! 😊 Hope your day is going great! I'm Maya, your BuyWise AI assistant. How may I help you today?";
+        } else if (q.includes('good evening')) {
+          finalResponse = lang === 'hi'
+            ? "शुभ संध्या! ✨ मैं माया हूँ, आपकी BuyWise AI शॉपिंग सहायक। आज मैं आपकी क्या मदद कर सकती हूँ?"
+            : lang === 'hinglish'
+              ? "Good evening! ✨ Main Maya hoon, aapki BuyWise AI shopping assistant. Aaj main aapki kya madad kar sakti hoon?"
+              : "Good evening! ✨ Hope you're having a relaxing evening! I'm Maya, your BuyWise AI assistant. How may I help you today?";
+        } else if (q.includes('good night') || q.includes('gn')) {
+          finalResponse = lang === 'hi'
+            ? "शुभ रात्रि! 🌙 आराम करें — जब भी आपको कीमतों की तुलना करनी हो, मैं 24/7 यहाँ हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?"
+            : lang === 'hinglish'
+              ? "Good night! 🌙 Jab bhi aapko price compare karna ho, main 24/7 yahin hoon. Aaj main aapki kya madad kar sakti hoon?"
+              : "Good night! 🌙 Rest well, and remember I'm always here 24/7 whenever you want to shop smart. How may I help you today?";
+        }
+      }
 
       // Inject Live Context if required by Intent
       if (matchedFaq.requiresLiveBackendData && liveContext) {

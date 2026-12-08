@@ -35,6 +35,13 @@ export type MayaIntent =
   | 'PRIVACY'
   | 'SECURITY'
   | 'SUPPORT'
+  | 'ROUTINE_GREETING'
+  | 'ROUTINE_HOW_ARE_YOU'
+  | 'ROUTINE_NAME'
+  | 'ROUTINE_CREATOR'
+  | 'ROUTINE_THANKS'
+  | 'ROUTINE_GOODBYE'
+  | 'ROUTINE_ACK'
   | 'PROMPT_INJECTION'
   | 'UNKNOWN';
 
@@ -86,9 +93,9 @@ export interface AuthoritativeFaqItem {
 }
 
 export const SAFE_UNCONFIRMED_FALLBACK: Record<MayaLanguage, string> = {
-  en: "Sorry, I don't have confirmed information about that yet. Please check the relevant BuyWise section or contact BuyWise support.",
-  hi: "क्षमा करें, मेरे पास अभी इस बारे में पुष्टि की गई जानकारी नहीं है। कृपया संबंधित BuyWise अनुभाग देखें या BuyWise सहायता से संपर्क करें।",
-  hinglish: "Sorry, mere paas abhi is baare mein confirmed information nahi hai. Kripya relevant BuyWise section check karein ya BuyWise support se contact karein."
+  en: "I want to give you only accurate information! I can help you with comparing product prices across 14+ stores, participating in the Fashion Challenge, AI Try-On, Price Drop Alerts, Orders, Refunds, and BuyWise Prime. How may I help you today?",
+  hi: "मैं आपको केवल सही जानकारी देना चाहती हूँ! मैं 14+ स्टोर पर कीमतों की तुलना, फ़ैशन चैलेंज, AI Try-On, प्राइस ड्रॉप अलर्ट, ऑर्डर, रिफंड और BuyWise Prime में आपकी मदद कर सकती हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?",
+  hinglish: "Main aapko sirf sahi jaankari dena chahti hoon! Main 14+ stores par price compare karne, Fashion Challenge, AI Try-On, Price Alerts, Orders, Refunds aur BuyWise Prime mein aapki madad kar sakti hoon. Aaj main aapki kya madad kar sakti hoon?"
 };
 
 export const PROMPT_INJECTION_REFUSAL: Record<MayaLanguage, string> = {
@@ -352,9 +359,9 @@ export const AUTHORITATIVE_FAQ_CATALOG: AuthoritativeFaqItem[] = [
       hinglish: "Maya kaun hai aur woh kya kar sakti hai?"
     },
     answer: {
-      en: "Hi! I'm Maya, BuyWise AI's official shopping assistant. I can help you compare product deals across 14+ stores, guide you through the AI Trial Room, explain competition rules, and assist with orders.",
-      hi: "नमस्ते! मैं माया हूँ, BuyWise AI की आधिकारिक शॉपिंग सहायक। मैं 14+ स्टोर में सौदों की तुलना करने, AI Trial Room का मार्गदर्शन करने और आदेशों में मदद कर सकती हूँ।",
-      hinglish: "Hi! Main Maya hoon, BuyWise AI ki official shopping assistant. Main 14+ stores mein price comparison, AI Trial Room guidance aur orders mein help karti hoon."
+      en: "Hi! I'm Maya, BuyWise AI's official shopping assistant. I can help you compare product deals across 14+ stores, guide you through the AI Trial Room, explain competition rules, and assist with orders. How may I help you today?",
+      hi: "नमस्ते! मैं माया हूँ, BuyWise AI की आधिकारिक शॉपिंग सहायक। मैं 14+ स्टोर में सौदों की तुलना करने, AI Trial Room का मार्गदर्शन करने और आदेशों में मदद कर सकती हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?",
+      hinglish: "Hi! Main Maya hoon, BuyWise AI ki official shopping assistant. Main 14+ stores mein price comparison, AI Trial Room guidance aur orders mein help karti hoon. Aaj main aapki kya madad kar sakti hoon?"
     }
   },
 
@@ -677,6 +684,134 @@ export const AUTHORITATIVE_FAQ_CATALOG: AuthoritativeFaqItem[] = [
       en: "BuyWise AI continuously tracks prices across 14+ shopping platforms, uncovers instant bank and credit card discounts, verifies coupon codes daily, and alerts you the moment prices drop so you always get the lowest price.",
       hi: "BuyWise AI 14+ शॉपिंग प्लेटफॉर्म पर वास्तविक समय की कीमतों की तुलना करता है, बैंक छूट और कूपन कोड की पुष्टि करता है, और कीमतें गिरने पर आपको तुरंत अलर्ट करता है ताकि आप हमेशा सबसे कम कीमत पर खरीदारी करें।",
       hinglish: "BuyWise AI 14+ platforms par live price comparison karta hai, bank card discounts aur verified coupons dhundhta hai, aur price drop hote hi alert bhejta hai taaki aapko hamesha lowest price mile."
+    }
+  },
+
+  // 8F. ROUTINE CONVERSATIONAL Q&A
+  {
+    id: 'routine-greeting',
+    intent: 'ROUTINE_GREETING',
+    category: 'ROUTINE',
+    keywords: ['hi', 'hello', 'hey', 'hii', 'namaste', 'namaskar', 'good morning', 'good afternoon', 'good evening', 'good night'],
+    requiresLiveBackendData: false,
+    isAuthoritative: true,
+    question: {
+      en: "Hello / Good morning",
+      hi: "नमस्ते",
+      hinglish: "Hi / Namaste"
+    },
+    answer: {
+      en: "Hello! 😊 I'm Maya, your personal BuyWise AI shopping assistant. I'm doing great and ready to assist you! How may I help you today?",
+      hi: "नमस्ते! 😊 मैं माया हूँ, आपकी व्यक्तिगत BuyWise AI शॉपिंग सहायक। आज मैं आपकी क्या मदद कर सकती हूँ?",
+      hinglish: "Namaste! 😊 Main Maya hoon, aapki personal BuyWise AI shopping assistant. Aaj main aapki kya madad kar sakti hoon?"
+    }
+  },
+  {
+    id: 'routine-how-are-you',
+    intent: 'ROUTINE_HOW_ARE_YOU',
+    category: 'ROUTINE',
+    keywords: ['how are you', 'how r u', 'how do you do', 'whats up', 'what\'s up', 'kaise ho', 'kaisi ho', 'kya haal hai'],
+    requiresLiveBackendData: false,
+    isAuthoritative: true,
+    question: {
+      en: "How are you?",
+      hi: "आप कैसे हैं?",
+      hinglish: "Kaise ho?"
+    },
+    answer: {
+      en: "I'm doing wonderful, thank you for asking! 😊 I'm always energized and ready to help you find the best prices across 14+ stores. How may I help you today?",
+      hi: "मैं बिल्कुल ठीक हूँ, पूछने के लिए धन्यवाद! 😊 मैं हमेशा 14+ स्टोर पर सबसे अच्छे सौदे खोजने में आपकी मदद करने के लिए तैयार हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?",
+      hinglish: "Main bilkul theek hoon, poochne ke liye shukriya! 😊 Main hamesha 14+ stores par best deals dhoondhne mein aapki help karne ke liye ready hoon. Aaj main aapki kya madad kar sakti hoon?"
+    }
+  },
+  {
+    id: 'routine-name',
+    intent: 'ROUTINE_NAME',
+    category: 'ROUTINE',
+    keywords: ['what is your name', 'what\'s your name', 'whats your name', 'your name', 'who are you', 'tumhara naam kya hai', 'aapka naam kya hai'],
+    requiresLiveBackendData: false,
+    isAuthoritative: true,
+    question: {
+      en: "What is your name?",
+      hi: "आपका नाम क्या है?",
+      hinglish: "Tumhara naam kya hai?"
+    },
+    answer: {
+      en: "My name is Maya! ✨ I'm the official AI Shopping & Fashion Assistant for BuyWise AI. I can help you compare prices across 14+ stores, try on outfits with AI, track price drops, and join Fashion Challenges. How may I help you today?",
+      hi: "मेरा नाम माया (Maya) है! ✨ मैं BuyWise AI की आधिकारिक शॉपिंग और फ़ैशन सहायक हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?",
+      hinglish: "Mera naam Maya hai! ✨ Main BuyWise AI ki official shopping aur fashion assistant hoon. Aaj main aapki kya madad kar sakti hoon?"
+    }
+  },
+  {
+    id: 'routine-creator',
+    intent: 'ROUTINE_CREATOR',
+    category: 'ROUTINE',
+    keywords: ['who made you', 'who created you', 'who built you', 'are you a robot', 'are you ai', 'are you human', 'kisne banaya'],
+    requiresLiveBackendData: false,
+    isAuthoritative: true,
+    question: {
+      en: "Who made you / Are you an AI?",
+      hi: "आपको किसने बनाया?",
+      hinglish: "Aapko kisne banaya?"
+    },
+    answer: {
+      en: "I'm Maya, an intelligent AI assistant built by the BuyWise AI (PAJ Online) team to make online shopping smarter, safer, and more affordable for you! 🤖✨ How may I help you today?",
+      hi: "मैं माया हूँ — BuyWise AI (PAJ Online) टीम द्वारा बनाई गई एक स्मार्ट AI शॉपिंग सहायक, जो आपकी ऑनलाइन शॉपिंग को आसान और किफ़ायती बनाती है! 🤖✨ आज मैं आपकी क्या मदद कर सकती हूँ?",
+      hinglish: "Main Maya hoon — BuyWise AI (PAJ Online) team dwara banayi gayi ek smart AI shopping assistant! 🤖✨ Aaj main aapki kya madad kar sakti hoon?"
+    }
+  },
+  {
+    id: 'routine-thanks',
+    intent: 'ROUTINE_THANKS',
+    category: 'ROUTINE',
+    keywords: ['thank you', 'thanks', 'thankyou', 'thx', 'shukriya', 'dhanyawad'],
+    requiresLiveBackendData: false,
+    isAuthoritative: true,
+    question: {
+      en: "Thank you!",
+      hi: "धन्यवाद!",
+      hinglish: "Shukriya!"
+    },
+    answer: {
+      en: "You're very welcome! 😊 I'm always happy to help you shop smarter on BuyWise AI. How may I help you today?",
+      hi: "आपका बहुत-बहुत स्वागत है! 😊 BuyWise AI पर आपकी मदद करके मुझे हमेशा खुशी होती है। आज मैं आपकी क्या मदद कर सकती हूँ?",
+      hinglish: "Aapka bahut-bahut swagat hai! 😊 BuyWise AI par aapki madad karke mujhe hamesha khushi hoti hai. Aaj main aapki kya madad kar sakti hoon?"
+    }
+  },
+  {
+    id: 'routine-goodbye',
+    intent: 'ROUTINE_GOODBYE',
+    category: 'ROUTINE',
+    keywords: ['bye', 'goodbye', 'good bye', 'see you', 'take care', 'alvida'],
+    requiresLiveBackendData: false,
+    isAuthoritative: true,
+    question: {
+      en: "Goodbye",
+      hi: "अलविदा",
+      hinglish: "Bye"
+    },
+    answer: {
+      en: "Goodbye! 👋 Happy smart shopping with BuyWise AI! Whenever you need price comparisons or style advice, just ask me. Have a great day!",
+      hi: "अलविदा! 👋 BuyWise AI के साथ स्मार्ट शॉपिंग का आनंद लें! जब भी मदद चाहिए हो, बस मुझे बुलाएं। आपका दिन शुभ हो!",
+      hinglish: "Bye! 👋 BuyWise AI ke saath smart shopping enjoy karein! Jab bhi help chahiye ho, bas Hi Maya tap karein. Have a great day!"
+    }
+  },
+  {
+    id: 'routine-ack',
+    intent: 'ROUTINE_ACK',
+    category: 'ROUTINE',
+    keywords: ['ok', 'okay', 'cool', 'got it', 'theek hai', 'achha'],
+    requiresLiveBackendData: false,
+    isAuthoritative: true,
+    question: {
+      en: "Okay / Got it",
+      hi: "ठीक है",
+      hinglish: "Theek hai"
+    },
+    answer: {
+      en: "Awesome! 👍 I'm right here whenever you're ready. How may I help you today?",
+      hi: "बढ़िया! 👍 मैं यहीं हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?",
+      hinglish: "Badhiya! 👍 Main yahin hoon. Aaj main aapki kya madad kar sakti hoon?"
     }
   },
 

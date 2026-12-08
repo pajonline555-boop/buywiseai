@@ -371,6 +371,37 @@ class SmartMarketIntelligenceTest {
         assertTrue("Challenge reply must explain Submit Your Look", challengeReply.text.contains("Submit Your Look"))
         assertEquals(com.pajonline.buywiseai.data.ai.MayaKnowledgeEngine.OFFICIAL_YOUTUBE_SHORTS_URL, challengeReply.youtubeUrl)
     }
+
+    @Test
+    fun testMayaRoutineQuestionsAndHelpTodayPrompt() {
+        val engine = com.pajonline.buywiseai.data.ai.MayaKnowledgeEngine
+        val routineQueries = listOf(
+            "hi",
+            "good morning",
+            "how are you?",
+            "what's your name?",
+            "who made you?",
+            "thank you",
+            "okay"
+        )
+        for (q in routineQueries) {
+            val reply = engine.getRichAnswer(query = q, userLangCode = "en")
+            assertEquals("Query '$q' should classify as ROUTINE", "ROUTINE", reply.category)
+            assertTrue(
+                "Reply for '$q' should end with 'How may I help you today?': ${reply.text}",
+                reply.text.trim().endsWith("How may I help you today?")
+            )
+        }
+
+        // Hinglish routine query
+        val hiReply = engine.getRichAnswer(query = "kaise ho", userLangCode = "en")
+        assertEquals("ROUTINE", hiReply.category)
+        assertTrue(hiReply.text.contains("Aaj main aapki kya madad kar sakti hoon?"))
+
+        // Feature query preceded by greeting should still answer the feature
+        val vtoReply = engine.getRichAnswer(query = "hi, how to use virtual try on?", userLangCode = "en")
+        assertEquals("VTO", vtoReply.category)
+    }
 }
 
 

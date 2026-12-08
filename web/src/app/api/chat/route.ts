@@ -13,8 +13,10 @@ export async function POST(request: Request) {
 
     const geminiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
-    // 2. If Gemini API is available and match is NOT unknown/prompt injection, format response with Gemini 2.5 Flash
-    if (geminiKey && !geminiKey.includes('your-actual') && kbResult.intent !== 'UNKNOWN' && kbResult.intent !== 'PROMPT_INJECTION') {
+    const isRoutineIntent = kbResult.intent.startsWith('ROUTINE_');
+
+    // 2. If Gemini API is available and match is NOT routine/unknown/prompt injection, format response with Gemini 2.5 Flash
+    if (geminiKey && !geminiKey.includes('your-actual') && !isRoutineIntent && kbResult.intent !== 'UNKNOWN' && kbResult.intent !== 'PROMPT_INJECTION') {
       try {
         const systemPrompt = `You are Maya, the official BuyWise AI Shopping & Personal Fashion Assistant.
         

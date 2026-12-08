@@ -164,7 +164,8 @@ object MayaKnowledgeEngine {
 
         // 3. SmartCompare Procedure & Product Comparison
         if (q.contains("smartcompare") || q.contains("compare") || q.contains("procedure") ||
-            q.contains("how to use") || q.contains("stores") || q.contains("lowest price") ||
+            q.contains("how to use smartcompare") || q.contains("how to use buywise") || q.contains("how to use app") ||
+            q.contains("stores") || q.contains("lowest price") ||
             q.contains("photo search") || q.contains("search by photo") || q.contains("camera")
         ) {
             val ans = when (lang) {
@@ -297,7 +298,68 @@ object MayaKnowledgeEngine {
             return MayaReply(ans, "COMPETITION", OFFICIAL_YOUTUBE_SHORTS_URL, "▶ Watch Challenge Guide on YouTube")
         }
 
-        // 6. Prime Entitlement
+        // 6. Virtual Try-On (VTO) / AI Trial Room
+        if (q.contains("vto") || q.contains("try on") || q.contains("try-on") || q.contains("trial room") ||
+            q.contains("saree") || q.contains("jewellery") || q.contains("gown")
+        ) {
+            val ans = when (lang) {
+                "hi" -> "✨ BuyWise AI Trial Room (VTO):\n" +
+                    "आप अपनी तस्वीर पर साड़ी, आभूषण, गाउन और अन्य आउटफिट तुरंत आज़मा सकते हैं! सर्वोत्तम परिणामों के लिए स्पष्ट, अच्छी रोशनी वाली सामने की तस्वीर अपलोड करें। आपकी तस्वीरें 100% निजी रहती हैं।"
+                "hinglish" -> "✨ BuyWise AI Trial Room (VTO):\n" +
+                    "Aap apni photo par Saree, Jewellery, Gown aur outfits virtually try kar sakte hain! Best results ke liye clear front-facing photo upload karein. Aapki photos 100% private rehti hain."
+                else -> "✨ BuyWise AI Trial Room (Virtual Try-On):\n" +
+                    "Preview Sarees, Jewellery, Gowns, and outfits directly on your photo before buying! Upload a clear, well-lit front-facing photo for best results — your raw photos always stay 100% private."
+            }
+            return MayaReply(ans, "VTO")
+        }
+
+        // 7. Coupons, BuyWise Store, Account & Support
+        if (q.contains("coupon") || q.contains("discount code") || q.contains("promo code")) {
+            val ans = when (lang) {
+                "hi" -> "🎟️ BuyWise AI पर सत्यापित कूपन:\nआप Compare परिणामों और Coupons अनुभाग में दैनिक सत्यापित कूपन कोड और बैंक छूट देख सकते हैं, और चेकआउट से पहले उन्हें लागू कर सकते हैं।"
+                "hinglish" -> "🎟️ BuyWise AI par Verified Coupons:\nAap Compare results aur Coupons section mein daily verified coupon codes aur bank discounts dekh sakte hain."
+                else -> "🎟️ Verified Coupons & Bank Offers:\nCheck the Compare results or Coupons section to copy daily verified promo codes and instant bank/card discounts before checkout."
+            }
+            return MayaReply(ans, "COUPON")
+        }
+
+        if (q.contains("buywise store") || q.contains("gen-g") || q.contains("gen g") || q.contains("verified store")) {
+            val ans = when (lang) {
+                "hi" -> "🛍️ BuyWise Verified Store (Gen-G Store) में क्यूरेटेड, गुणवत्ता-जांचे गए उत्पाद सीधे सुरक्षित चेकआउट, UPI/कार्ड/COD भुगतान और आसान रिटर्न के साथ उपलब्ध हैं।"
+                "hinglish" -> "🛍️ BuyWise Verified Store (Gen-G Store) mein curated quality-checked products direct secure checkout, UPI/Card/COD aur easy returns ke saath milte hain."
+                else -> "🛍️ BuyWise Verified Store (Gen-G Store) offers curated, quality-checked fashion & lifestyle products with direct secure checkout, UPI/Card/COD, and easy returns."
+            }
+            return MayaReply(ans, "STORE")
+        }
+
+        if (q.contains("google sign") || q.contains("login") || q.contains("sign in") || q.contains("signup") || q.contains("account")) {
+            val ans = when (lang) {
+                "hi" -> "👤 आप Profile टैब से Google Sign-In या ईमेल का उपयोग करके साइन इन/साइन अप कर सकते हैं और अपने ऑर्डर, प्राइस अलर्ट और चैलेंज प्रविष्टियां देख सकते हैं।"
+                "hinglish" -> "👤 Aap Profile tab se Google Sign-In ya Email se login/signup kar sakte hain aur apne orders, price alerts aur challenge entries manage kar sakte hain."
+                else -> "👤 Open the Profile tab to sign in or create an account with Google Sign-In or Email. You can manage your orders, price alerts, and challenge entries there."
+            }
+            return MayaReply(ans, "ACCOUNT")
+        }
+
+        if (q.contains("language") || q.contains("bhasha") || q.contains("hindi") || q.contains("hinglish")) {
+            val ans = when (lang) {
+                "hi" -> "🌐 आप ऊपर हेडर में भाषा बटन से English, हिंदी या Hinglish चुन सकते हैं — और मुझसे किसी भी भाषा में बात कर सकते हैं!"
+                "hinglish" -> "🌐 Aap top header ke language selector se English, Hindi ya Hinglish choose kar sakte hain — aur mujhse kisi bhi language mein baat kar sakte hain!"
+                else -> "🌐 Tap the language selector in the top header to switch between English, Hindi, and Hinglish — you can also chat with me in any of these languages!"
+            }
+            return MayaReply(ans, "LANGUAGE")
+        }
+
+        if (q.contains("support") || q.contains("contact") || q.contains("customer care") || q.contains("helpline")) {
+            val ans = when (lang) {
+                "hi" -> "📩 सहायता के लिए आप Profile > Help & Support से संपर्क कर सकते हैं या अपनी समस्या यहीं मुझसे पूछ सकते हैं। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                "hinglish" -> "📩 Help ke liye aap Profile > Help & Support check kar sakte hain ya apna sawaal yahin mujhse pooch sakte hain. Aaj main aapki kya madad kar sakti hoon?"
+                else -> "📩 For assistance, visit Profile > Help & Support or ask me directly right here! How may I help you today?"
+            }
+            return MayaReply(ans, "SUPPORT")
+        }
+
+        // 8. Prime Entitlement
         if (q.contains("prime") || q.contains("membership") || q.contains("vip")) {
             val ans = when (lang) {
                 "hi" -> "BuyWise Prime प्लान में मासिक (₹199/माह) और वार्षिक (₹1,499/वर्ष) शामिल हैं। लाभ: इंस्टेंट प्राइस ड्रॉप अलर्ट, एक्सक्लूसिव पार्टनर छूट, प्रायोरिटी AI सहायता और अर्ली डील एक्सेस।"
@@ -307,23 +369,133 @@ object MayaKnowledgeEngine {
             return MayaReply(ans, "PRIME")
         }
 
-        // 0. General Identity & Greeting / Help Query
+        // 9. Routine Conversational Q&As (How are you, Name, Creator, Greetings, Thanks, Bye)
+        if (q.contains("how are you") || q.contains("how r u") || q.contains("how are u") ||
+            q.contains("how do you do") || q.contains("how is it going") || q.contains("how's it going") ||
+            q.contains("whats up") || q.contains("what's up") || q.contains("wassup") ||
+            q.contains("kaise ho") || q.contains("kaisi ho") || q.contains("kya haal") ||
+            q.contains("आप कैसे हैं") || q.contains("कैसी हो")
+        ) {
+            val ans = when (lang) {
+                "hi" -> "मैं बिल्कुल ठीक हूँ, पूछने के लिए धन्यवाद! 😊 मैं हमेशा 14+ स्टोर पर सबसे अच्छे सौदे खोजने में आपकी मदद करने के लिए तैयार हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                "hinglish" -> "Main bilkul theek hoon, poochne ke liye shukriya! 😊 Main hamesha 14+ stores par best deals dhoondhne mein aapki help karne ke liye ready hoon. Aaj main aapki kya madad kar sakti hoon?"
+                else -> "I'm doing wonderful, thank you for asking! 😊 I'm always energized and ready to help you find the best prices across 14+ stores. How may I help you today?"
+            }
+            return MayaReply(ans, "ROUTINE")
+        }
+
+        if (q.contains("what is your name") || q.contains("what's your name") || q.contains("whats your name") ||
+            q.contains("your name") || q.contains("who are you") || q.contains("tell me your name") ||
+            q.contains("tumhara naam") || q.contains("aapka naam") || q.contains("kaun ho tum") ||
+            q.contains("आपका नाम") || q.contains("तुम कौन हो")
+        ) {
+            val ans = when (lang) {
+                "hi" -> "मेरा नाम माया (Maya) है! ✨ मैं BuyWise AI की आधिकारिक शॉपिंग और फ़ैशन सहायक हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                "hinglish" -> "Mera naam Maya hai! ✨ Main BuyWise AI ki official shopping aur fashion assistant hoon. Aaj main aapki kya madad kar sakti hoon?"
+                else -> "My name is Maya! ✨ I'm the official AI Shopping & Fashion Assistant for BuyWise AI. I can help you compare prices across 14+ stores, try on outfits with AI, track price drops, and join Fashion Challenges. How may I help you today?"
+            }
+            return MayaReply(ans, "ROUTINE")
+        }
+
+        if (q.contains("who made you") || q.contains("who created you") || q.contains("who built you") ||
+            q.contains("are you a robot") || q.contains("are you ai") || q.contains("are you an ai") ||
+            q.contains("are you human") || q.contains("are you real") || q.contains("kisne banaya")
+        ) {
+            val ans = when (lang) {
+                "hi" -> "मैं माया हूँ — BuyWise AI (PAJ Online) टीम द्वारा बनाई गई एक स्मार्ट AI शॉपिंग सहायक, जो आपकी ऑनलाइन शॉपिंग को आसान और किफ़ायती बनाती है! 🤖✨ आज मैं आपकी क्या मदद कर सकती हूँ?"
+                "hinglish" -> "Main Maya hoon — BuyWise AI (PAJ Online) team dwara banayi gayi ek smart AI shopping assistant! 🤖✨ Aaj main aapki kya madad kar sakti hoon?"
+                else -> "I'm Maya, an intelligent AI assistant built by the BuyWise AI (PAJ Online) team to make online shopping smarter, safer, and more affordable for you! 🤖✨ How may I help you today?"
+            }
+            return MayaReply(ans, "ROUTINE")
+        }
+
+        if (q.contains("thank you") || q.contains("thanks") || q.contains("thankyou") ||
+            Regex("""\b(thx|ty|tysm)\b""").containsMatchIn(q) ||
+            q.contains("shukriya") || q.contains("dhanyawad") ||
+            q.contains("धन्यवाद") || q.contains("शुक्रिया")
+        ) {
+            val ans = when (lang) {
+                "hi" -> "आपका बहुत-बहुत स्वागत है! 😊 BuyWise AI पर आपकी मदद करके मुझे हमेशा खुशी होती है। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                "hinglish" -> "Aapka bahut-bahut swagat hai! 😊 BuyWise AI par aapki madad karke mujhe hamesha khushi hoti hai. Aaj main aapki kya madad kar sakti hoon?"
+                else -> "You're very welcome! 😊 I'm always happy to help you shop smarter on BuyWise AI. How may I help you today?"
+            }
+            return MayaReply(ans, "ROUTINE")
+        }
+
+        if (Regex("""\b(bye|goodbye|alvida)\b""").containsMatchIn(q) ||
+            q.contains("good bye") || q.contains("see you") || q.contains("see ya") || q.contains("take care")
+        ) {
+            val ans = when (lang) {
+                "hi" -> "अलविदा! 👋 BuyWise AI के साथ स्मार्ट शॉपिंग का आनंद लें! जब भी मदद चाहिए हो, बस मुझे बुलाएं। आपका दिन शुभ हो!"
+                "hinglish" -> "Bye! 👋 BuyWise AI ke saath smart shopping enjoy karein! Jab bhi help chahiye ho, bas Hi Maya tap karein. Have a great day!"
+                else -> "Goodbye! 👋 Happy smart shopping with BuyWise AI! Whenever you need price comparisons or style advice, just tap Hi Maya. Have a great day!"
+            }
+            return MayaReply(ans, "ROUTINE")
+        }
+
+        if (q.contains("good morning") || q.contains("good afternoon") || q.contains("good evening") ||
+            q.contains("good night") || Regex("""\b(gm|gn)\b""").containsMatchIn(q) || q.contains("सुप्रभात")
+        ) {
+            val ans = when {
+                q.contains("good morning") || Regex("""\bgm\b""").containsMatchIn(q) || q.contains("सुप्रभात") -> when (lang) {
+                    "hi" -> "सुप्रभात! ☀️ आपका दिन शुभ हो! मैं माया हूँ, आपकी BuyWise AI शॉपिंग सहायक। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                    "hinglish" -> "Good morning! ☀️ Aapka din shubh ho! Main Maya hoon, aapki BuyWise AI assistant. Aaj main aapki kya madad kar sakti hoon?"
+                    else -> "Good morning! ☀️ Wishing you a wonderful day ahead! I'm Maya, your BuyWise AI assistant. How may I help you today?"
+                }
+                q.contains("good afternoon") -> when (lang) {
+                    "hi" -> "नमस्कार! 😊 आशा है आपका दिन अच्छा चल रहा है! मैं माया हूँ, आपकी BuyWise AI सहायक। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                    "hinglish" -> "Good afternoon! 😊 Hope aapka din achha ja raha hai! Main Maya hoon, aapki BuyWise AI assistant. Aaj main aapki kya madad kar sakti hoon?"
+                    else -> "Good afternoon! 😊 Hope your day is going great! I'm Maya, your BuyWise AI assistant. How may I help you today?"
+                }
+                q.contains("good evening") -> when (lang) {
+                    "hi" -> "शुभ संध्या! ✨ मैं माया हूँ, आपकी BuyWise AI शॉपिंग सहायक। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                    "hinglish" -> "Good evening! ✨ Main Maya hoon, aapki BuyWise AI shopping assistant. Aaj main aapki kya madad kar sakti hoon?"
+                    else -> "Good evening! ✨ Hope you're having a relaxing evening! I'm Maya, your BuyWise AI assistant. How may I help you today?"
+                }
+                else -> when (lang) {
+                    "hi" -> "शुभ रात्रि! 🌙 आराम करें — जब भी आपको कीमतों की तुलना करनी हो, मैं 24/7 यहाँ हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                    "hinglish" -> "Good night! 🌙 Jab bhi aapko price compare karna ho, main 24/7 yahin hoon. Aaj main aapki kya madad kar sakti hoon?"
+                    else -> "Good night! 🌙 Rest well, and remember I'm always here 24/7 whenever you want to shop smart. How may I help you today?"
+                }
+            }
+            return MayaReply(ans, "ROUTINE")
+        }
+
+        if (Regex("""\b(hi|hello|hey|hii|helo|namaste|namaskar|salaam)\b""").containsMatchIn(q) || q.contains("नमस्ते")) {
+            val ans = when (lang) {
+                "hi" -> "नमस्ते! 😊 मैं माया हूँ, आपकी व्यक्तिगत BuyWise AI शॉपिंग सहायक। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                "hinglish" -> "Namaste! 😊 Main Maya hoon, aapki personal BuyWise AI shopping assistant. Aaj main aapki kya madad kar sakti hoon?"
+                else -> "Hello! 😊 I'm Maya, your personal BuyWise AI shopping assistant. I'm doing great and ready to assist you! How may I help you today?"
+            }
+            return MayaReply(ans, "ROUTINE")
+        }
+
+        if (Regex("""^(ok|okay|okey|cool|fine|got it|understood|theek hai|achha|hm+|nice|awesome)[!.]*$""").matches(q)) {
+            val ans = when (lang) {
+                "hi" -> "बढ़िया! 👍 मैं यहीं हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?"
+                "hinglish" -> "Badhiya! 👍 Main yahin hoon. Aaj main aapki kya madad kar sakti hoon?"
+                else -> "Awesome! 👍 I'm right here whenever you're ready. How may I help you today?"
+            }
+            return MayaReply(ans, "ROUTINE")
+        }
+
+        // 0. General Identity & Help Query
         if (q.contains("what is buywise") || q.contains("buywise kya hai") || q == "buywise" || q == "what is buywise ai" ||
-            q == "hi" || q == "hello" || q == "hey" || q.contains("help") || q.contains("what can you do")
+            q.contains("help") || q.contains("what can you do") || q.contains("about maya") || q.contains("who is maya")
         ) {
             val ans = when (lang) {
                 "hi" -> "नमस्ते! मैं माया (Maya AI) हूँ — BuyWise AI की आपकी स्मार्ट शॉपिंग सहायक। आप मुझसे पूछ सकते हैं:\n" +
                     "• उत्पादों की तुलना कैसे करें (SmartCompare प्रक्रिया)\n" +
                     "• Fashion Challenge में भाग कैसे लें (+ YouTube वीडियो गाइड)\n" +
-                    "• प्राइस ड्रॉप अलर्ट, ऑर्डर ट्रैकिंग, रिफंड और BuyWise Prime के बारे में!"
+                    "• AI Trial Room, प्राइस ड्रॉप अलर्ट, ऑर्डर ट्रैकिंग, रिफंड और BuyWise Prime!\n\nआज मैं आपकी क्या मदद कर सकती हूँ?"
                 "hinglish" -> "Hi! Main Maya AI hoon — BuyWise AI ki smart shopping assistant. Aap mujhse pooch sakte hain:\n" +
                     "• Products compare karne ka procedure (SmartCompare)\n" +
                     "• Fashion Challenge mein participate kaise karein (+ YouTube video guide)\n" +
-                    "• Price Drop Alerts, Orders, Refunds aur BuyWise Prime!"
+                    "• AI Trial Room, Price Drop Alerts, Orders, Refunds aur BuyWise Prime!\n\nAaj main aapki kya madad kar sakti hoon?"
                 else -> "Hi! I'm Maya, your BuyWise AI Assistant. Ask me about:\n" +
                     "• Step-by-step procedure to compare products (Text, Voice, Photo, or URL)\n" +
                     "• How to participate in the Fashion Challenge (with our YouTube video guide)\n" +
-                    "• Price Drop Alerts, Orders, Refunds, Payments, and BuyWise Prime!"
+                    "• AI Trial Room, Price Drop Alerts, Orders, Refunds, Payments, and BuyWise Prime!\n\nHow may I help you today?"
             }
             return MayaReply(ans, "GENERAL", OFFICIAL_YOUTUBE_SHORTS_URL, "▶ Watch BuyWise AI Shorts on YouTube")
         }
@@ -358,9 +530,9 @@ object MayaKnowledgeEngine {
 
         // 8. Helpful Fallback
         val fallback = when (lang) {
-            "hi" -> "मैं आपकी BuyWise AI में मदद करने के लिए तैयार हूँ! आप मुझसे 'उत्पाद तुलना कैसे करें', 'चैलेंज में भाग कैसे लें', 'ऑर्डर/रिफंड', या 'प्राइस अलर्ट' के बारे में पूछ सकते हैं।"
-            "hinglish" -> "Main aapki BuyWise AI mein help karne ke liye ready hoon! Aap mujhse 'compare procedure', 'challenge mein participate kaise karein', 'orders/refund', ya 'price alerts' ke baare mein pooch sakte hain."
-            else -> "I'm here to help with BuyWise AI! Try asking me:\n• 'Procedure to compare products'\n• 'How to participate in Challenge'\n• 'Price drop alerts' or 'Orders & Refunds'"
+            "hi" -> "मैं आपकी BuyWise AI में मदद करने के लिए तैयार हूँ! आप मुझसे 'उत्पाद तुलना कैसे करें', 'चैलेंज में भाग कैसे लें', 'AI Trial Room', 'ऑर्डर/रिफंड', या 'प्राइस अलर्ट' के बारे में पूछ सकते हैं। आज मैं आपकी क्या मदद कर सकती हूँ?"
+            "hinglish" -> "Main aapki BuyWise AI mein help karne ke liye ready hoon! Aap mujhse 'compare procedure', 'challenge mein participate kaise karein', 'AI Try-On', 'orders/refund', ya 'price alerts' ke baare mein pooch sakte hain. Aaj main aapki kya madad kar sakti hoon?"
+            else -> "I'm here to help with BuyWise AI! Try asking me:\n• 'Procedure to compare products'\n• 'How to participate in Challenge'\n• 'AI Trial Room', 'Price drop alerts', or 'Orders & Refunds'\n\nHow may I help you today?"
         }
         return MayaReply(fallback, null)
     }
