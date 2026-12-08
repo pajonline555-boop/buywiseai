@@ -79,6 +79,7 @@ import com.pajonline.buywiseai.ui.theme.BuyWiseEmerald
 import com.pajonline.buywiseai.ui.theme.BuyWiseGold
 import com.pajonline.buywiseai.ui.viewmodel.AuthViewModel
 import java.io.File
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
@@ -125,6 +126,8 @@ fun ProfileScreen(
         mutableStateOf(sharedPrefs.getString("saved_user_phone", "") ?: "")
     }
     var showEditProfileDialog by remember { mutableStateOf(false) }
+    var isRefreshing by remember { mutableStateOf(false) }
+    val profileScope = androidx.compose.runtime.rememberCoroutineScope()
 
     LaunchedEffect(authState) {
         val state = authState
@@ -308,12 +311,41 @@ fun ProfileScreen(
         modifier = Modifier.fillMaxSize(),
         color = Color(0xFF070510)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState())
+        com.pajonline.buywiseai.ui.components.BuyWisePullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = {
+                isRefreshing = true
+                if (authState is AuthState.Authenticated) {
+                    authRepo.loadUserProfileFromFirestore { firestoreName, firestoreEmail, firestoreMobile, _ ->
+                        if (firestoreName.isNotBlank()) {
+                            userDisplayName = firestoreName
+                            sharedPrefs.edit().putString("saved_display_name", firestoreName).apply()
+                        }
+                        if (firestoreEmail.isNotBlank()) {
+                            userEmail = firestoreEmail
+                            sharedPrefs.edit().putString("saved_user_email", firestoreEmail).apply()
+                        }
+                        if (firestoreMobile.isNotBlank()) {
+                            userPhone = firestoreMobile
+                            sharedPrefs.edit().putString("saved_user_phone", firestoreMobile).apply()
+                        }
+                        isRefreshing = false
+                    }
+                } else {
+                    profileScope.launch {
+                        kotlinx.coroutines.delay(350)
+                        isRefreshing = false
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxSize()
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
             Text(
                 text = tr("profile_title"),
                 fontSize = 26.sp,
@@ -1625,6 +1657,7 @@ fun ProfileScreen(
                     onDismiss = { showAuthDialog = false },
                     onAuthSuccess = { showAuthDialog = false }
                 )
+            }
             }
         }
     }

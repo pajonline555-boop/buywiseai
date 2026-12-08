@@ -109,6 +109,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import com.pajonline.buywiseai.data.repository.AuthRepository
 import com.pajonline.buywiseai.data.repository.AuthState
 import com.pajonline.buywiseai.data.repository.SearchHistoryRepository
@@ -139,7 +140,11 @@ fun HomeScreen(
     var historySuggestions by remember(activeUserId) { mutableStateOf(historyRepo.getSuggestions(searchQuery, activeUserId)) }
     var isHistoryDropdownOpen by remember { mutableStateOf(false) }
 
-    LaunchedEffect(activeUserId) {
+    var isRefreshing by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableStateOf(0) }
+    val homeScope = rememberCoroutineScope()
+
+    LaunchedEffect(activeUserId, refreshTrigger) {
         historySuggestions = historyRepo.getSuggestions(searchQuery, activeUserId)
     }
 
@@ -336,7 +341,21 @@ fun HomeScreen(
         modifier = Modifier.fillMaxSize(),
         color = Color(0xFF0C0A14)
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        com.pajonline.buywiseai.ui.components.BuyWisePullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = {
+                isRefreshing = true
+                refreshTrigger++
+                historySuggestions = historyRepo.getSuggestions(searchQuery, activeUserId)
+                CompetitionRepository.refreshFromFirestore {
+                    homeScope.launch {
+                        kotlinx.coroutines.delay(350)
+                        isRefreshing = false
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        ) {
             val homeScrollState = rememberScrollState()
             val activityIntent = (context as? android.app.Activity)?.intent
             val scrollTarget = activityIntent?.getStringExtra("scroll_target")

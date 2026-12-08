@@ -353,6 +353,22 @@ object CompetitionRepository {
         }
     }
 
+    /**
+     * Forces a fresh read from Firestore for competitions and submissions (used by pull-to-refresh).
+     */
+    fun refreshFromFirestore(onComplete: () -> Unit = {}) {
+        try {
+            val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            db.collection("competitions").get()
+                .addOnCompleteListener {
+                    db.collection("competition_submissions").get()
+                        .addOnCompleteListener { onComplete() }
+                }
+        } catch (_: Throwable) {
+            onComplete()
+        }
+    }
+
     fun getActiveCompetition(): Competition? {
         return _activeCompetition.value
     }

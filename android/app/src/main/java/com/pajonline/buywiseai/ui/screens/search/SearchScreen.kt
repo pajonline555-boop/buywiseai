@@ -28,6 +28,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -151,6 +153,13 @@ fun SearchScreen(
         }
     }
     val uiState by viewModel.uiState.collectAsState()
+    var isPullRefreshing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState) {
+        if (uiState !is SmartCompareUiState.Loading) {
+            isPullRefreshing = false
+        }
+    }
 
     val showMiniHeader by remember {
         derivedStateOf { uiState is SmartCompareUiState.Success && listState.firstVisibleItemIndex >= 1 }
@@ -593,7 +602,22 @@ fun SearchScreen(
                 }
 
                 // Results Container: Unified scroll when Success so there is zero layout jump or bounce-back
-                Box(
+                com.pajonline.buywiseai.ui.components.BuyWisePullToRefreshBox(
+                    isRefreshing = isPullRefreshing,
+                    onRefresh = {
+                        val activeQ = query.trim().ifBlank { viewModel.currentQuery.trim() }
+                        if (activeQ.isNotBlank()) {
+                            isPullRefreshing = true
+                            executeSearch(activeQ)
+                        } else {
+                            isPullRefreshing = true
+                            historySuggestions = historyRepo.getSuggestions(query, activeUserId)
+                            coroutineScope.launch {
+                                kotlinx.coroutines.delay(350)
+                                isPullRefreshing = false
+                            }
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
@@ -609,22 +633,28 @@ fun SearchScreen(
                             }
                         }
                         is SmartCompareUiState.Error -> {
-                            Card(
+                            Column(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 12.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFF33141E))
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
                             ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(text = "Search Error", color = Color(0xFFFF6B6B), fontWeight = FontWeight.Bold)
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(text = state.message, color = Color.LightGray, fontSize = 12.sp)
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    Button(
-                                        onClick = { executeSearch(query) },
-                                        colors = ButtonDefaults.buttonColors(containerColor = BuyWiseCyan)
-                                    ) {
-                                        Text("RETRY SEARCH", color = Color.Black, fontWeight = FontWeight.Bold)
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 12.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFF33141E))
+                                ) {
+                                    Column(modifier = Modifier.padding(16.dp)) {
+                                        Text(text = "Search Error", color = Color(0xFFFF6B6B), fontWeight = FontWeight.Bold)
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(text = state.message, color = Color.LightGray, fontSize = 12.sp)
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                        Button(
+                                            onClick = { executeSearch(query) },
+                                            colors = ButtonDefaults.buttonColors(containerColor = BuyWiseCyan)
+                                        ) {
+                                            Text("RETRY SEARCH", color = Color.Black, fontWeight = FontWeight.Bold)
+                                        }
                                     }
                                 }
                             }

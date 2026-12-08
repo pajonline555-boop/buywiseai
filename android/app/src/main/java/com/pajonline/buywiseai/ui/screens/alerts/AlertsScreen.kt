@@ -22,7 +22,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -208,6 +211,8 @@ fun AlertsScreen(
     var alertList by remember {
         mutableStateOf(loadSavedTrackers(prefs))
     }
+    var isRefreshing by remember { mutableStateOf(false) }
+    val alertsScope = androidx.compose.runtime.rememberCoroutineScope()
 
     // Connect to Firestore real-time notification stream for live device updates
     LaunchedEffect(Unit) {
@@ -527,11 +532,36 @@ fun AlertsScreen(
                     }
                 }
 
+                com.pajonline.buywiseai.ui.components.BuyWisePullToRefreshBox(
+                    isRefreshing = isRefreshing,
+                    onRefresh = {
+                        isRefreshing = true
+                        alertList = loadSavedTrackers(prefs)
+                        try {
+                            FirebaseFirestore.getInstance()
+                                .collection("user_notifications")
+                                .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
+                                .limit(30)
+                                .get()
+                                .addOnCompleteListener {
+                                    isRefreshing = false
+                                }
+                        } catch (_: Exception) {
+                            alertsScope.launch {
+                                kotlinx.coroutines.delay(350)
+                                isRefreshing = false
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
                 if (liveNotifications.isEmpty()) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -544,7 +574,7 @@ fun AlertsScreen(
                     }
                 } else {
                     LazyColumn(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(liveNotifications, key = { it.id }) { item ->
@@ -664,6 +694,7 @@ fun AlertsScreen(
                         }
                     }
                 }
+                }
             } else {
                 // TAB 1: PRICE TRACKERS
                 Row(
@@ -695,8 +726,22 @@ fun AlertsScreen(
                     }
                 }
 
+                com.pajonline.buywiseai.ui.components.BuyWisePullToRefreshBox(
+                    isRefreshing = isRefreshing,
+                    onRefresh = {
+                        isRefreshing = true
+                        alertList = loadSavedTrackers(prefs)
+                        alertsScope.launch {
+                            kotlinx.coroutines.delay(350)
+                            isRefreshing = false
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(alertList, key = { it.id }) { item ->
@@ -882,6 +927,7 @@ fun AlertsScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }

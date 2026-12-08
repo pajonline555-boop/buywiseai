@@ -137,6 +137,7 @@ fun CompetitionScreen(
     var showRulesDialog by remember { mutableStateOf(false) }
     var submissionToEdit by remember { mutableStateOf<CompetitionSubmission?>(null) }
     var submissionToDelete by remember { mutableStateOf<CompetitionSubmission?>(null) }
+    var isRefreshing by remember { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -296,9 +297,20 @@ fun CompetitionScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+            com.pajonline.buywiseai.ui.components.BuyWisePullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = {
+                    isRefreshing = true
+                    CompetitionRepository.refreshFromFirestore {
+                        isRefreshing = false
+                    }
+                },
+                modifier = Modifier.weight(1f)
             ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                 // ACTIVE HERO COMPETITION CARD
                 if (activeComp != null) {
                     item {
@@ -571,6 +583,7 @@ fun CompetitionScreen(
 
                 // Ample spacing for bottom navigation bar and Maya floating widget
                 item { Spacer(modifier = Modifier.height(130.dp)) }
+                }
             }
         }
     }
