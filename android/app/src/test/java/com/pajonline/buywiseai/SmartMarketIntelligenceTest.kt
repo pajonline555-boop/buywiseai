@@ -402,6 +402,20 @@ class SmartMarketIntelligenceTest {
         val vtoReply = engine.getRichAnswer(query = "hi, how to use virtual try on?", userLangCode = "en")
         assertEquals("VTO", vtoReply.category)
     }
+
+    @Test
+    fun testDonutSeatDoesNotShowHeadphoneImage() {
+        val result = SmartMarketIntelligence.generateMarketComparison("donut seat")
+        assertTrue("Stores must not be empty", result.stores.isNotEmpty())
+        for (offer in result.stores) {
+            assertFalse("donut seat imageUrl must not be blank", offer.imageUrl.isNullOrBlank())
+            assertFalse(
+                "donut seat must NEVER use the headphone fallback photo: ${offer.imageUrl}",
+                (offer.imageUrl ?: "").contains("1505740420928")
+            )
+            assertTrue("Offer title should reference Donut Seat: ${offer.title}", offer.title.contains("Donut Seat", ignoreCase = true))
+        }
+    }
 }
 
 

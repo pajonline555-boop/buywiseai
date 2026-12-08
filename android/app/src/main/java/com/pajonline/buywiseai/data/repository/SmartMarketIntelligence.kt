@@ -2252,21 +2252,48 @@ object SmartMarketIntelligence {
         val words = query.split(" ").filter { it.isNotBlank() }
         val titleCased = words.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
 
-        // Determine price band based on keywords
+        // Determine semantic category, realistic price band, and matching image (NEVER default to headphones!)
         val isHardware = lower.contains("drill") || lower.contains("tool") || lower.contains("motor") || lower.contains("pump")
-        val isFurniture = lower.contains("chair") || lower.contains("table") || lower.contains("sofa") || lower.contains("bed")
+        val isLargeFurniture = lower.contains("sofa") || lower.contains("bed") || lower.contains("mattress") ||
+            lower.contains("wardrobe") || lower.contains("dining") ||
+            ((lower.contains("chair") || lower.contains("table") || lower.contains("desk")) && !lower.contains("cushion") && !lower.contains("pillow") && !lower.contains("seat"))
+        val isHomeComfort = lower.contains("cushion") || lower.contains("pillow") || lower.contains("donut") ||
+            lower.contains("seat") || lower.contains("coccyx") || lower.contains("orthopedic") ||
+            lower.contains("bedsheet") || lower.contains("blanket") || lower.contains("towel") || lower.contains("curtain")
+        val isKitchen = lower.contains("mixer") || lower.contains("grinder") || lower.contains("blender") ||
+            lower.contains("air fryer") || lower.contains("cooker") || lower.contains("kettle") ||
+            lower.contains("bottle") || lower.contains("flask") || lower.contains("pan") || lower.contains("kitchen") || lower.contains("tiffin")
+        val isWatch = lower.contains("watch") || lower.contains("smartwatch") || lower.contains("clock")
+        val isBeauty = lower.contains("cream") || lower.contains("serum") || lower.contains("face wash") ||
+            lower.contains("sunscreen") || lower.contains("perfume") || lower.contains("trimmer") || lower.contains("shaver")
+        val isFashion = lower.contains("shirt") || lower.contains("jeans") || lower.contains("dress") ||
+            lower.contains("kurti") || lower.contains("saree") || lower.contains("jacket") || lower.contains("bag") ||
+            lower.contains("backpack") || lower.contains("wallet") || lower.contains("sunglass")
         val isAccessory = lower.contains("cover") || lower.contains("case") || lower.contains("cable") || lower.contains("charger")
+        val isAudio = lower.contains("headphone") || lower.contains("earphone") || lower.contains("earbud") ||
+            lower.contains("speaker") || lower.contains("soundbar")
 
         val (basePrice, mrpPrice) = when {
-            isFurniture -> 6499.0 to 9999.0
+            isLargeFurniture -> 6499.0 to 9999.0
             isHardware -> 2499.0 to 4299.0
+            isHomeComfort -> 799.0 to 1699.0
+            isKitchen -> 1199.0 to 2299.0
+            isWatch -> 1499.0 to 2999.0
+            isBeauty -> 499.0 to 999.0
             isAccessory -> 399.0 to 899.0
-            else -> 1299.0 to 2499.0
+            else -> 999.0 to 1999.0
         }
 
         val amzPrice = basePrice
         val fkPrice = basePrice + (if (basePrice > 2000) 100.0 else 50.0)
-        val fallbackImg = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80"
+        val fallbackImg = when {
+            isAudio -> "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80"
+            isHomeComfort || isLargeFurniture || isKitchen -> "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=800&auto=format&fit=crop&q=80"
+            isWatch -> "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80"
+            isBeauty -> "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=80"
+            isFashion -> "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&auto=format&fit=crop&q=80"
+            else -> "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800&auto=format&fit=crop&q=80"
+        }
 
         if (!hasSpecificBrand(lower)) {
             val lowestTitle = "$titleCased (Factory Direct Budget Choice)"
@@ -2278,37 +2305,38 @@ object SmartMarketIntelligence {
 
             val stores = listOf(
                 StoreOffer(
-                    id = "gen_low_amz",
-                    store = "Amazon India",
+                    id = "gen_low_meesho",
+                    store = "Meesho",
                     title = lowestTitle,
-                    url = buildDirectStoreUrl("Amazon India", lowestTitle),
+                    url = buildDirectStoreUrl("Meesho", lowestTitle),
                     price = lowPrice,
                     mrp = lowMrp,
                     discount = Math.round(((lowMrp - lowPrice) / lowMrp) * 100).toDouble(),
                     imageUrl = fallbackImg,
-                    rating = 4.3,
+                    rating = 4.2,
                     reviewCount = 5400,
                     isLowest = true,
                     isBestValue = false,
                     matchType = "LOWEST_PRICE",
-                    trustScore = 97,
-                    verificationStatus = "VERIFIED_TODAY"
+                    trustScore = 95,
+                    verificationStatus = "VERIFIED_TODAY",
+                    deliveryText = "Meesho Social Deal: Cash on Delivery"
                 ),
                 StoreOffer(
-                    id = "gen_low_fk",
-                    store = "Flipkart",
+                    id = "gen_low_amz",
+                    store = "Amazon India",
                     title = lowestTitle,
-                    url = buildDirectStoreUrl("Flipkart", lowestTitle),
+                    url = buildDirectStoreUrl("Amazon India", lowestTitle),
                     price = lowPrice + 30.0,
                     mrp = lowMrp,
                     discount = Math.round(((lowMrp - (lowPrice + 30.0)) / lowMrp) * 100).toDouble(),
                     imageUrl = fallbackImg,
-                    rating = 4.2,
+                    rating = 4.3,
                     reviewCount = 4100,
                     isLowest = false,
                     isBestValue = false,
                     matchType = "LOWEST_PRICE",
-                    trustScore = 95,
+                    trustScore = 97,
                     verificationStatus = "VERIFIED_TODAY"
                 ),
                 StoreOffer(
@@ -2347,7 +2375,7 @@ object SmartMarketIntelligence {
                 )
             )
 
-            return wrapResponse(query, stores, today, "Amazon India (₹${lowPrice.toInt()}) offers the Lowest Price Found, while Amazon India (₹${brdPrice.toInt()}) offers certified Branded Quality.")
+            return wrapResponse(query, stores, today, "Meesho (₹${lowPrice.toInt()}) offers the Lowest Price Found, while Amazon India (₹${brdPrice.toInt()}) offers certified Branded Quality.")
         }
 
         val stores = listOf(

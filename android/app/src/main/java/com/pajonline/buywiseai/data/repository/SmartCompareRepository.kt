@@ -38,7 +38,7 @@ data class CachedComparison(
 class SmartCompareRepository(
     private val apiService: BuyWiseApiService = ApiClient.apiService,
     private val allowDevMockFallback: Boolean = true,
-    private val timeoutMs: Long = 25000L
+    private val timeoutMs: Long = 45000L
 ) {
 
     private val queryCache = ConcurrentHashMap<String, CachedComparison>()
